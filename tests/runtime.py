@@ -12,7 +12,7 @@ Cách chạy local (cần Python + Playwright):
 Thoát mã 0 = đạt, khác 0 = có lỗi (dùng cho CI).
 """
 import http.server, socketserver, threading, functools, os, sys, time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -308,8 +308,13 @@ def main():
         pick(3)
         check("phone: picking a body shows info panel", shown()
               and len((page4.text_content("#ipDesc") or "").strip()) > 0)
-        check("phone: info panel leaves the planet visible", page4.evaluate(
-              "() => document.elementFromPoint(innerWidth/2, innerHeight/2).id") == "space")
+        # đợi sidebar trượt hẳn ra ngoài (máy CI chậm có thể mất hơn 1 giây) rồi mới đo
+        try:
+            page4.wait_for_function("() => document.getElementById('panel').getBoundingClientRect().right <= 0", timeout=10000)
+        except PlaywrightTimeout:
+            pass  # check bên dưới sẽ báo FAIL kèm phần tử đang che
+        center = page4.evaluate("() => { const e = document.elementFromPoint(innerWidth/2, innerHeight/2); return e.id || e.className || e.tagName; }")
+        check("phone: info panel leaves the planet visible", center == "space", center)
         page4.click("#ipClose"); page4.wait_for_timeout(200)
         check("phone: info panel closes", not shown())
         page4.click("#langBtn"); page4.wait_for_timeout(300)
