@@ -7,6 +7,11 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Khám phá có hướng dẫn — đơn giản lại cho bé
+- Bắt đầu từ Mặt Trời, có chặng **"Hành tinh là gì?"** nhìn toàn cảnh, rồi thăm **đúng 8 hành tinh** (bỏ hành tinh lùn khỏi phần này). Kết thúc có lời khen.
+- Mỗi chặng dừng ít nhất 14 giây (trước là 7,5 giây) để bé kịp đọc.
+- Kiểm thử: +5 checks (112 tổng).
+
 ## Nhạc nền mới
 - Thay bài cũ (có tiếng đếm ngược, không rõ nguồn) bằng **nhạc êm không lời tự tạo** (`tools/gen-music.py`); chỉ tải khi bật tiếng.
 - Nhạc **tự nhỏ lại khi đọc lời kể**, đọc xong thì to dần trở lại.

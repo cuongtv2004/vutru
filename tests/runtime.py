@@ -70,7 +70,8 @@ def main():
             const set = v => { const e = document.getElementById('spd'); e.value = v; e.dispatchEvent(new Event('input')); };
             const local = b => b.pivot.position.clone();
             const cross = (a, b) => a.z*b.x - a.x*b.z;           // > 0: ngược chiều kim đồng hồ nhìn từ +Y
-            const step = async () => { const a = B.filter(b => b.orbit).map(local); await new Promise(r => setTimeout(r, 400));
+            const step = async () => { const a = B.filter(b => b.orbit).map(local), t0 = performance.now(), M = I.mercury.pivot.position.clone();
+                do await new Promise(r => setTimeout(r, 200)); while (M.distanceTo(I.mercury.pivot.position) === 0 && performance.now() - t0 < 10000);   // máy bận: đợi tới khi có khung hình mới
                 return Object.fromEntries(B.filter(b => b.orbit).map((b, i) => [b.id, cross(a[i], local(b))])); };
             const earth0 = startAngle('earth', 365.25) * 180/Math.PI;   // vị trí lúc mở trang (mô phỏng chưa chạy)
             set(1); const m = await step(); set(200); const p = await step();
@@ -123,11 +124,20 @@ def main():
         page.click("#tourNext"); page.wait_for_timeout(400)
         check("tour advances", page.text_content("#tourPos") != p0, f"{p0} -> {page.text_content('#tourPos')}")
         seen = [page.text_content("#tourPos")]
-        for _ in range(12):
+        intro = [page.text_content("#ipName"), page.text_content("#ipDesc") or "", page.text_content("#ipStats")]
+        check("tour explains what a planet is", intro[0] == "Hành tinh là gì?" and "bay quanh Mặt Trời" in intro[1] and intro[2] == "", str(intro))
+        page.click("#langBtn"); en = page.text_content("#ipName"); page.click("#langBtn")
+        check("tour explanation follows the language", en == "What is a planet?" and page.text_content("#ipName") == "Hành tinh là gì?", en)
+        for _ in range(8):
             page.click("#tourNext"); seen.append(page.text_content("#tourPos"))
-        check("tour counts 8 planets then 5 dwarf planets",
-              seen == [f"Hành tinh {i}/8" for i in range(1, 9)] + [f"Hành tinh lùn {i}/5" for i in range(1, 6)], str(seen))
-        page.click("#tourExit"); page.wait_for_timeout(300)
+        check("tour visits exactly the 8 planets after the explanation",
+              seen == ["Hành tinh là gì?"] + [f"Hành tinh {i}/8" for i in range(1, 9)], str(seen))
+        page.click("#tourNext"); page.wait_for_timeout(300)
+        check("tour ends with a congratulation", page.eval_on_selector("#tourBar", "e=>getComputedStyle(e).display") == "none"
+              and "8 hành tinh" in (page.text_content("#toast") or ""), page.text_content("#toast"))
+        for lang in ("vi", "en"):
+            r = page.request.get(f"http://127.0.0.1:{port}/assets/narration/{lang}/planets.mp3")
+            check(f"tour explanation has narration audio ({lang})", r.status == 200, f"status {r.status}")
 
         # Lời văn cho bé: mô tả ngắn, đủ hai ngôn ngữ
         long = page.evaluate("""() => ['vi','en'].flatMap(l => DATA.flatMap(d => [d, ...(d.moons || [])]).filter(d => {
