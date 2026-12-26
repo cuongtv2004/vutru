@@ -33,6 +33,8 @@ with sync_playwright() as p:
           const fun = (FUN[lang] && FUN[lang][id]) || '';
           out[lang][id] = name + '. ' + fun;
         }
+        const x = I18N[lang].ui.tourIntro;              // chặng "Hành tinh là gì?" của phần khám phá
+        out[lang].planets = x.name + ' ' + x.desc + ' ' + x.fun;
       }
       return out;
     }""")

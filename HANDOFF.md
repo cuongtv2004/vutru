@@ -77,7 +77,7 @@ assets/
 - **Chưa có gì lỗi nghiêm trọng đang treo.** Tất cả phase đã merge đều xanh test.
 - **Cần để ý sau khi thêm thiên thể/đổi nội dung:** chạy lại `python3 tools/gen-narration.py` để cập nhật file audio đọc lời kể, rồi commit. (Cần `pip install gTTS playwright` + mạng.)
 - **Giọng đọc:** đang dùng gTTS (Google). Nếu cần giấy phép sạch hoặc chất lượng cao hơn → cân nhắc giọng khác (eSpeak-ng offline / dịch vụ TTS có bản quyền).
-- **Các fixed-list chưa bao gồm hành tinh lùn:** tour (`tourOrder`), so sánh (`compareOrder`), khoảng cách (`distanceItems`), cân nặng (`weightBody`), quiz. Có thể bổ sung nếu muốn (cân nhắc tỉ lệ/độ phức tạp).
+- **Tour (`tourOrder`) cố ý KHÔNG có hành tinh lùn:** người dùng là bé 9 tuổi mới làm quen, nên tour chỉ gồm Mặt Trời, phần giải thích "Hành tinh là gì?" và 8 hành tinh.
 
 ---
 

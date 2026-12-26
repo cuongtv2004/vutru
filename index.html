@@ -352,7 +352,6 @@ function startAngle(id, period){
 }
 
 const PLANET_IDS = DATA.filter(d => d.id !== 'sun' && !d.dwarf).map(d => d.id);
-const DWARF_IDS = DATA.filter(d => d.dwarf).map(d => d.id);
 
 const I18N = {
   vi: {
@@ -378,7 +377,9 @@ const I18N = {
       seasonNorth:'Bắc bán cầu', seasonNote:'🔁 Nam bán cầu thì ngược lại.',
       kindStar:'⭐ Ngôi sao', kindPlanet:n=>'🪐 Hành tinh thứ '+n+' trong 8 hành tinh', kindDwarf:'🔹 Hành tinh lùn — không tính vào 8 hành tinh', kindMoon:p=>'🌙 Mặt trăng (vệ tinh) của '+p,
       groupStar:'NGÔI SAO', groupPlanet:'8 HÀNH TINH', groupDwarf:'5 HÀNH TINH LÙN',
-      tourPlanet:n=>'Hành tinh '+n+'/8', tourDwarf:n=>'Hành tinh lùn '+n+'/5',
+      tourPlanet:n=>'Hành tinh '+n+'/8',
+      tourIntro:{ name:'Hành tinh là gì?', desc:'Hành tinh là những quả cầu rất lớn bay quanh Mặt Trời. Hành tinh không tự phát sáng, nó sáng lên nhờ Mặt Trời chiếu vào. Trái Đất của chúng mình cũng là một hành tinh đấy!', fun:'Hệ Mặt Trời có 8 hành tinh. Mình cùng đi thăm từng hành tinh nhé! 🚀' },
+      tourDone:'Hoan hô! Em đã đi thăm đủ 8 hành tinh! 🎉',
       quizStart:'🎯 Đố vui', quizCorrect:'Chính xác! 🎉', quizWrong:'Chưa đúng rồi 😅', quizReplay:'Chơi lại', quizClose:'Đóng',
       quizMeta:(i,n,s)=>'Câu '+i+'/'+n+' · Điểm: '+s, quizResult:(s,n)=>'Em trả lời đúng '+s+'/'+n+' câu!',
       quizSetupTitle:'Chọn chủ đề & số câu', quizBegin:'Bắt đầu',
@@ -448,7 +449,9 @@ const I18N = {
       seasonNorth:'Northern hemisphere', seasonNote:'🔁 The Southern hemisphere is opposite.',
       kindStar:'⭐ Star', kindPlanet:n=>'🪐 Planet '+n+' of 8 from the Sun', kindDwarf:'🔹 Dwarf planet — not one of the 8 planets', kindMoon:p=>'🌙 Moon of '+p,
       groupStar:'STAR', groupPlanet:'8 PLANETS', groupDwarf:'5 DWARF PLANETS',
-      tourPlanet:n=>'Planet '+n+'/8', tourDwarf:n=>'Dwarf planet '+n+'/5',
+      tourPlanet:n=>'Planet '+n+'/8',
+      tourIntro:{ name:'What is a planet?', desc:'Planets are very big balls that travel around the Sun. A planet does not make its own light: it shines because the Sun lights it up. Our Earth is a planet too!', fun:'The solar system has 8 planets. Let us visit them one by one! 🚀' },
+      tourDone:'Hooray! You have visited all 8 planets! 🎉',
       quizStart:'🎯 Quiz', quizCorrect:'Correct! 🎉', quizWrong:'Not quite 😅', quizReplay:'Play again', quizClose:'Close',
       quizMeta:(i,n,s)=>'Q '+i+'/'+n+' · Score: '+s, quizResult:(s,n)=>'You got '+s+'/'+n+' right!',
       quizSetupTitle:'Choose topic & length', quizBegin:'Start',
@@ -1249,6 +1252,7 @@ function boot(){
     if (selected){
       const shown = ip.style.display;   // đổi ngôn ngữ không tự mở lại bảng đang đóng
       selectBody(selected);
+      if (atTourIntro()) showTourIntro();
       ip.style.display = shown;
     }
   }
@@ -1355,7 +1359,11 @@ function boot(){
 
   // ---- Guided tour + narration ----
   let narrate = false, touring = false, tourPaused = false, tourIdx = 0, tourTimer = null;
-  const tourOrder = ['sun','mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','ceres','pluto','haumea','makemake','eris'];
+  // Cho bé mới làm quen: Mặt Trời -> "Hành tinh là gì?" (nhìn toàn cảnh) -> đúng 8 hành tinh. Hành tinh lùn để bé tự tìm trong danh sách.
+  const TOUR_INTRO = 'planets';
+  const tourOrder = ['sun', TOUR_INTRO, ...PLANET_IDS];
+  const TOUR_MIN = 14000;                      // mỗi chặng ít nhất 14 giây để bé kịp đọc
+  let tourStepAt = 0;
   const tourBar = document.getElementById('tourBar');
   const tourPlayBtn = document.getElementById('tourPlay');
   const tourPosEl = document.getElementById('tourPos');
@@ -1370,7 +1378,7 @@ function boot(){
     return voices.find(v => v.lang && v.lang.toLowerCase().startsWith(code)) || null;
   }
 
-  function narrationEnd(){ if (touring && !tourPaused) scheduleNext(800); }
+  function narrationEnd(){ if (touring && !tourPaused) scheduleNext(Math.max(1500, TOUR_MIN - (Date.now() - tourStepAt))); }
   let narrSeq = 0;                             // lượt đọc hiện tại; lượt cũ bị ngắt thì không được đọc bù
   function stopNarration(){ narrSeq++; try { narrAudio.pause(); } catch(e){} if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch(e){} }
   function speakWeb(text){
@@ -1406,23 +1414,35 @@ function boot(){
   function clearTourTimer(){ if (tourTimer){ clearTimeout(tourTimer); tourTimer = null; } }
   function scheduleNext(delay){ clearTourTimer(); tourTimer = setTimeout(() => tourGo(tourIdx + 1), delay); }
   function updateTourBar(){ 
-    const id = tourOrder[tourIdx], p = PLANET_IDS.indexOf(id), d = DWARF_IDS.indexOf(id);
-    tourPosEl.textContent = p >= 0 ? T().ui.tourPlanet(p + 1) : d >= 0 ? T().ui.tourDwarf(d + 1) : T().bodies[id].name;
+    const id = tourOrder[tourIdx], p = PLANET_IDS.indexOf(id);
+    tourPosEl.textContent = p >= 0 ? T().ui.tourPlanet(p + 1) : id === TOUR_INTRO ? T().ui.tourIntro.name : T().bodies[id].name;
+  }
+  const atTourIntro = () => touring && tourOrder[tourIdx] === TOUR_INTRO;
+  // Chặng giải thích: lùi camera ra nhìn các hành tinh bay quanh Mặt Trời, bảng thông tin hiện lời giải thích
+  function showTourIntro(){
+    const x = T().ui.tourIntro, set = (id, t) => { document.getElementById(id).textContent = t; };
+    set('ipName', x.name); set('ipKind', ''); set('ipDesc', x.desc); set('ipFun', x.fun); set('ipStats', '');
+    document.getElementById('ipFun').style.display = '';
+    document.getElementById('ipImg').style.display = 'none';
+    announce(x.name + ' ' + x.desc);
+    camPhi = 0.75; targetDist = camera.aspect < 1 ? 330 : 210;
   }
 
   function tourGo(i){
     if (i < 0) i = 0;
-    if (i >= tourOrder.length){ stopTour(); return; }
+    if (i >= tourOrder.length){ stopTour(); toast(T().ui.tourDone); confetti(); return; }
     tourIdx = i;
     updateTourBar();
-    selectBody(byId[tourOrder[i]]);
+    const id = tourOrder[i], intro = id === TOUR_INTRO;
+    selectBody(byId[intro ? 'sun' : id]);
+    if (intro) showTourIntro(); else camPhi = 1.15;
     clearTourTimer();
     if (tourPaused) return;
-    const info = T().bodies[tourOrder[i]];
-    const fun = (FUN[lang] && FUN[lang][tourOrder[i]]) || '';
-    const willPlay = playNarration(tourOrder[i], info.name + '. ' + fun);
+    tourStepAt = Date.now();
+    const x = T().ui.tourIntro;
+    const willPlay = playNarration(id, intro ? x.name + ' ' + x.desc + ' ' + x.fun : narrationText(id));
     // Fallback timer để tour luôn chuyển chặng kể cả khi tắt tiếng/không phát được
-    scheduleNext(willPlay ? 15000 : 7500);
+    scheduleNext(willPlay ? 30000 : TOUR_MIN);
   }
   function startTour(){
     closeQuiz(); setCompare(false); setDistance(false); closePhase(); closeConst(); closeSeason();
@@ -1433,9 +1453,11 @@ function boot(){
     tourGo(0);
   }
   function stopTour(){
+    const wasIntro = atTourIntro();
     touring = false; tourPaused = false;
     tourBar.classList.remove('on');
     clearTourTimer();
+    if (wasIntro){ selectBody(byId.sun); camPhi = 1.15; }   // trả bảng thông tin về Mặt Trời
     stopNarration();
   }
   function toggleTourPause(){
@@ -2087,7 +2109,7 @@ function boot(){
       for (const c of compareItems) c.label.style.display = 'none';
       for (const c of distanceItems) if (c.label) c.label.style.display = 'none';
       for (const b of bodies){
-        if (!showLabels || b.indent && selected.parent !== b.parent && selected !== b.parent && selected !== b){
+        if (!showLabels || touring && (b.parent || b).dwarf || b.indent && selected.parent !== b.parent && selected !== b.parent && selected !== b){
           b.label.style.display = 'none'; continue;
         }
         projLabel(b.mesh, b.label);
