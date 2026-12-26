@@ -7,6 +7,14 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Sửa kiến thức — Mô hình 3D đúng hơn
+- Hành tinh và vệ tinh bay **đúng chiều** (ngược chiều kim đồng hồ nhìn từ phía bắc), kể cả cảnh pha Mặt Trăng và mùa; Triton bay ngược.
+- 8 hành tinh và Mặt Trăng nằm **gần đúng vị trí thật theo ngày**; trục nghiêng thật (Sao Thiên Vương nằm nghiêng, có vành mỏng); vệ tinh luôn quay một mặt về hành tinh; bấm tạm dừng thì vệ tinh cũng dừng.
+- 6 chòm sao vẽ lại từ **toạ độ sao thật** (trước đây Sư Tử bị lật, đuôi Bọ Cạp và đai Lạp Hộ sai).
+- Ảnh thật cho Phobos, Deimos, Enceladus, Miranda thay cho ảnh Mặt Trăng.
+- Trọng lực Mặt Trời 28 lần Trái Đất; sửa fun fact Sao Hỏa, Deimos (đã sinh lại audio) và câu đố có nhiều đáp án đúng.
+- Kiểm thử: +7 checks (86 tổng).
+
 ## Nội dung — Lời văn cho bé 9 tuổi
 - Viết lại mô tả của cả 26 thiên thể (Việt + Anh): câu ngắn, từ quen thuộc, bỏ thuật ngữ khó (nhiệt hạch, khóa thủy triều, regolith…).
 - Số liệu dễ hiểu hơn: khoảng cách tính bằng **triệu/tỷ km** thay cho AU, "Chu kỳ quỹ đạo" thành **"Một năm dài"**; chế độ Khoảng cách thật giải thích AU là gì.

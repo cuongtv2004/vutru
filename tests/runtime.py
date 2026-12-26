@@ -64,6 +64,37 @@ def main():
         nrows = page.eval_on_selector_all("#bodyList .body-row", "els=>els.length")
         check("dwarf planets added (>=26 bodies)", nrows >= 26, f"{nrows} rows")
 
+        # Mô hình đúng khoa học: chiều bay, trục nghiêng, vị trí theo ngày, chòm sao, ảnh
+        sim = page.evaluate("""async () => {
+            const V = THREE.Vector3, B = __solar.bodies, I = __solar.byId;
+            const set = v => { const e = document.getElementById('spd'); e.value = v; e.dispatchEvent(new Event('input')); };
+            const local = b => b.pivot.position.clone();
+            const cross = (a, b) => a.z*b.x - a.x*b.z;           // > 0: ngược chiều kim đồng hồ nhìn từ +Y
+            const step = async () => { const a = B.filter(b => b.orbit).map(local); await new Promise(r => setTimeout(r, 400));
+                return Object.fromEntries(B.filter(b => b.orbit).map((b, i) => [b.id, cross(a[i], local(b))])); };
+            const earth0 = startAngle('earth', 365.25) * 180/Math.PI;   // vị trí lúc mở trang (mô phỏng chưa chạy)
+            set(1); const m = await step(); set(200); const p = await step();
+            document.getElementById('playBtn').click(); await new Promise(r => setTimeout(r, 100));
+            const w = () => I.moon.mesh.getWorldPosition(new V()); const w0 = w(); await new Promise(r => setTimeout(r, 400));
+            const pausedMove = w().distanceTo(w0); document.getElementById('playBtn').click(); set(10);
+            const now = new Date(), y = now.getUTCFullYear(), eq = Date.UTC(y, 8, 23) > now ? Date.UTC(y-1, 8, 23) : Date.UTC(y, 8, 23);
+            const expect = (now - eq)/86400000*0.98565; let err = ((earth0 - expect) % 360 + 540) % 360 - 180;
+            const tiltOf = id => { const up = new V(0,1,0).applyQuaternion(I[id].mesh.getWorldQuaternion(new THREE.Quaternion())); return Math.acos(up.y)*180/Math.PI; };
+            const star = (id, i) => CONST.find(c => c.id === id).stars[i];
+            return {planetsWrong: B.filter(b => b.orbit && !b.parent && !((b.period < 1000 ? m : p)[b.id] > 0)).map(b => b.id),
+                    moonCcw: m.moon > 0, tritonBack: m.triton < 0, pausedMove, earthErr: err,
+                    uranus: tiltOf('uranus'), earthTilt: tiltOf('earth'),
+                    leo: star('leo',0)[0] > star('leo',7)[0], scorpius: star('scorpius',10)[0] < star('scorpius',3)[0], orionBelt: star('orion',4)[1] > star('orion',2)[1],
+                    moonPhoto: B.filter(b => b.tex === 'moon.jpg').map(b => b.id)};
+        }""")
+        check("all planets orbit counter-clockwise (seen from north)", not sim["planetsWrong"], str(sim["planetsWrong"]))
+        check("Moon orbits forwards, Triton backwards", sim["moonCcw"] and sim["tritonBack"])
+        check("pause stops the moons", sim["pausedMove"] < 1e-6, str(sim["pausedMove"]))
+        check("Earth is where it should be today", abs(sim["earthErr"]) < 4, f"{sim['earthErr']:.1f} deg off")
+        check("Uranus lies on its side, Earth tilts 23.4 deg", abs(sim["uranus"] - 97.8) < 0.5 and abs(sim["earthTilt"] - 23.4) < 0.5)
+        check("constellations are not mirrored", sim["leo"] and sim["scorpius"] and sim["orionBelt"])
+        check("only the Moon uses the Moon's picture", sim["moonPhoto"] == ["moon"], str(sim["moonPhoto"]))
+
         # Compare mode
         page.click("#compareBtn"); page.wait_for_timeout(900)
         check("compare caption on", "on" in (page.get_attribute("#compareCap", "class") or ""))
@@ -188,7 +219,7 @@ def main():
         rows = page.eval_on_selector_all("#weightList .wrow", "els=>els.length")
         check("weight list populated (incl. dwarf planets)", rows >= 15, f"{rows} rows")
         wtxt = page.text_content("#weightList") or ""
-        check("weight computed (100kg -> Sun 2700)", "2700" in wtxt, wtxt[:60])
+        check("weight computed (100kg -> Sun 2800)", "2800" in wtxt, wtxt[:60])
         check("weight includes a dwarf planet (Ceres)", ("Ceres" in wtxt), wtxt[:80])
         page.click("#weightClose"); page.wait_for_timeout(150)
 
