@@ -74,7 +74,7 @@ vutru/
 ├── tests/runtime.py        # smoke test runtime (Playwright headless)
 ├── CHANGELOG.md            # nhật ký từng phase
 └── assets/
-    ├── audio.mp3           # nhạc nền (đã có sẵn)
+    ├── music.mp3           # nhạc nền không lời, sinh bằng tools/gen-music.py
     ├── vendor/three.min.js # tải bởi script
     ├── textures/*.jpg      # tải bởi script
     └── narration/<vi|en>/  # file audio đọc lời kể (đã commit)
@@ -89,4 +89,5 @@ Mọi tính năng ở mục [✨ Tính năng](#-tính-năng) đều đã có tro
 
 - Ý tưởng & texture gốc: [KyleGough/solar-system](https://github.com/KyleGough/solar-system), [locphamnguyen/solar-system-3d](https://github.com/locphamnguyen/solar-system-3d).
 - Ảnh: Phobos — PDS/Phil Stooke (phạm vi công cộng); Enceladus — Cassini, PIA14937 (phạm vi công cộng); Deimos — NASA/JPL-Caltech/University of Arizona, PIA11826; Miranda — NASA/JPL-Caltech, PIA18185.
+- Nhạc nền: tự tổng hợp bằng code (`tools/gen-music.py`), không dùng bản nhạc của ai.
 - Vị trí thiên thể: JPL Horizons.

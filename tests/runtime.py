@@ -431,6 +431,15 @@ def main():
         pu.reload(); pu.wait_for_timeout(1000)
         n0 = pu.evaluate("__plays"); pu.mouse.click(640, 700); pu.wait_for_timeout(200)
         check("remembered music starts on the first touch", pu.evaluate("(n) => __plays > n || !bgm.paused", n0))
+        r = pu.request.get(f"http://127.0.0.1:{port}/assets/music.mp3")
+        check("background music file served", r.status == 200 and pu.evaluate("bgm.src.endsWith('/assets/music.mp3')"), f"status {r.status}")
+        if pu.evaluate("bgm.paused"): pu.click("#musicBtn"); pu.click("#musicBtn")
+        pu.evaluate("() => { if (!cbNarrate.checked) cbNarrate.click(); __solar.byId.jupiter.row.click(); }")
+        try:
+            pu.wait_for_function("() => bgm.volume < 0.2", timeout=8000); low = True
+            pu.evaluate("cbNarrate.click()"); pu.wait_for_function("() => bgm.volume > 0.5", timeout=8000); back = True
+        except PlaywrightTimeout: low = back = False
+        check("music gets quieter during narration, then comes back", low and back)
         ctx.close()
 
         # Phone: info panel is a bottom sheet, opened by picking a body
