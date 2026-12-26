@@ -7,6 +7,10 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Sửa lỗi — Nút góc phải che bảng thông tin
+- Bảng thông tin chừa chỗ cho 3 nút 🔗 / EN / 🔇, nên **tên thiên thể** và nút **✕** không còn bị che (kể cả khi cuộn nội dung). Nút ✕ nay bấm được.
+- Kiểm thử: +3 checks (68 tổng).
+
 ## Phase 16 — Tìm kiếm, quiz tính giờ & ngày/đêm-mùa
 *(Bỏ "Chế độ giáo viên" P12 vì app dùng cục bộ ở nhà, không dùng trên lớp.)*
 - **🔍 Ô tìm kiếm thiên thể**: lọc nhanh danh sách bên sidebar theo tên, **bỏ dấu** và khớp **cả tiếng Việt lẫn tiếng Anh** (vd "sao hoa" → Sao Hỏa). Báo khi không có kết quả.
