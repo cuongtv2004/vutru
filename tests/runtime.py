@@ -12,7 +12,7 @@ Cách chạy local (cần Python + Playwright):
 Thoát mã 0 = đạt, khác 0 = có lỗi (dùng cho CI).
 """
 import http.server, socketserver, threading, functools, os, sys, time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -88,10 +88,25 @@ def main():
         check("tour bar visible",
               page.eval_on_selector("#tourBar", "e=>getComputedStyle(e).display") != "none")
         p0 = page.text_content("#tourPos")
-        check("tour includes dwarf planets (14 stops)", (p0 or "").endswith("/14"), p0)
+        check("tour starts at the Sun, not counted as a planet", p0 == "Mặt Trời", p0)
         page.click("#tourNext"); page.wait_for_timeout(400)
         check("tour advances", page.text_content("#tourPos") != p0, f"{p0} -> {page.text_content('#tourPos')}")
+        seen = [page.text_content("#tourPos")]
+        for _ in range(12):
+            page.click("#tourNext"); seen.append(page.text_content("#tourPos"))
+        check("tour counts 8 planets then 5 dwarf planets",
+              seen == [f"Hành tinh {i}/8" for i in range(1, 9)] + [f"Hành tinh lùn {i}/5" for i in range(1, 6)], str(seen))
         page.click("#tourExit"); page.wait_for_timeout(300)
+
+        # Body type labels: 8 planets vs 5 dwarf planets
+        heads = page.eval_on_selector_all("#bodyList .body-group", "els=>els.map(e=>e.textContent)")
+        check("body list grouped by type", heads == ["NGÔI SAO", "8 HÀNH TINH", "5 HÀNH TINH LÙN"], str(heads))
+        kinds = page.evaluate("""() => [...document.querySelectorAll('#bodyList .body-row')].map(r => {
+            r.click(); return document.getElementById('ipKind').textContent; })""")
+        check("info panel labels every body's type", len(kinds) == 26
+              and sum("Hành tinh thứ" in k for k in kinds) == 8
+              and sum("Hành tinh lùn" in k for k in kinds) == 5
+              and sum("Vệ tinh của" in k for k in kinds) == 12, str(kinds))
 
         # Quiz: setup screen -> begin -> play through -> result + high score
         page.click("#quizStartBtn"); page.wait_for_timeout(400)
@@ -293,8 +308,13 @@ def main():
         pick(3)
         check("phone: picking a body shows info panel", shown()
               and len((page4.text_content("#ipDesc") or "").strip()) > 0)
-        check("phone: info panel leaves the planet visible", page4.evaluate(
-              "() => document.elementFromPoint(innerWidth/2, innerHeight/2).id") == "space")
+        # đợi sidebar trượt hẳn ra ngoài (máy CI chậm có thể mất hơn 1 giây) rồi mới đo
+        try:
+            page4.wait_for_function("() => document.getElementById('panel').getBoundingClientRect().right <= 0", timeout=10000)
+        except PlaywrightTimeout:
+            pass  # check bên dưới sẽ báo FAIL kèm phần tử đang che
+        center = page4.evaluate("() => { const e = document.elementFromPoint(innerWidth/2, innerHeight/2); return e.id || e.className || e.tagName; }")
+        check("phone: info panel leaves the planet visible", center == "space", center)
         page4.click("#ipClose"); page4.wait_for_timeout(200)
         check("phone: info panel closes", not shown())
         page4.click("#langBtn"); page4.wait_for_timeout(300)

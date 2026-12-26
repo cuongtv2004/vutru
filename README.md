@@ -13,7 +13,7 @@ Mô phỏng hệ mặt trời 3D tương tác, chạy thẳng trên trình duy�
 **Khám phá vũ trụ**
 - 🌌 Hệ mặt trời 3D: Mặt Trời, 8 hành tinh, các mặt trăng chính, vành đai tiểu hành tinh và **5 hành tinh lùn** (Ceres, Sao Diêm Vương + Charon, Haumea, Makemake, Eris).
 - 📖 Mỗi thiên thể có mô tả + **fun fact** song ngữ, **đọc lời kể bằng giọng tiếng Việt** (file audio sẵn, không cần mạng).
-- 🚀 **Khám phá có hướng dẫn** — camera tự bay qua 14 chặng kèm lời kể.
+- 🚀 **Khám phá có hướng dẫn** — camera tự bay qua Mặt Trời, 8 hành tinh và 5 hành tinh lùn kèm lời kể.
 - 🔍 **Tìm kiếm thiên thể** — lọc nhanh danh sách theo tên, bỏ dấu, khớp cả tiếng Việt lẫn tiếng Anh.
 
 **Học mà chơi**
