@@ -251,6 +251,35 @@ def main():
               page2.text_content("#ipName"))
         page2.close()
 
+        # Info panel must not sit under the corner buttons (tablet-size screens)
+        overlaps = """() => {
+            const hit = (a,b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+            const btns = ['shareBtn','langBtn','musicBtn'].map(i => document.getElementById(i).getBoundingClientRect());
+            return ['ipName','ipClose'].filter(i => btns.some(b => hit(b, document.getElementById(i).getBoundingClientRect())));
+        }"""
+        page3 = browser.new_page(viewport={"width": 1024, "height": 768})
+        page3.on("pageerror", lambda e: errors.append("page3: " + str(e)))
+        page3.goto(f"http://127.0.0.1:{port}/index.html?body=pluto&lang=vi", wait_until="load", timeout=30000)
+        page3.wait_for_timeout(1500)
+        hidden = page3.evaluate(overlaps)
+        check("corner buttons don't cover info title/close (1024x768)", not hidden, str(hidden))
+        page3.set_viewport_size({"width": 1024, "height": 400}); page3.wait_for_timeout(200)
+        page3.eval_on_selector("#infoPanel", "e=>{e.scrollTop = e.scrollHeight;}")
+        top_hit = page3.evaluate("""() => {
+            const r = document.getElementById('langBtn').getBoundingClientRect();
+            const el = document.elementsFromPoint(r.left + r.width/2, r.top + r.height/2)[1];
+            return el ? el.id : '';
+        }""")
+        check("scrolled info text stays below corner buttons", top_hit == "infoPanel", top_hit)
+        page3.set_viewport_size({"width": 1024, "height": 768}); page3.wait_for_timeout(200)
+        page3.eval_on_selector("#infoPanel", "e=>{e.scrollTop = 0;}")
+        r = page3.evaluate("""() => { const r = document.getElementById('ipClose').getBoundingClientRect();
+            return [r.left + r.width/2, r.top + r.height/2]; }""")
+        page3.mouse.click(r[0], r[1]); page3.wait_for_timeout(200)
+        check("info panel close button is clickable",
+              page3.eval_on_selector("#infoPanel", "e=>getComputedStyle(e).display") == "none")
+        page3.close()
+
         browser.close()
 
     httpd.shutdown()
