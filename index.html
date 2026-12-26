@@ -163,7 +163,8 @@
     <button id="constBtn" type="button" aria-pressed="false">✨ Chòm sao</button>
     <button id="seasonBtn" type="button">🌍 Ngày/đêm & mùa</button>
     <div class="lbl-sec" id="uiSimDate" style="margin-top:8px;">NGÀY MÔ PHỎNG</div>
-    <div id="simDate" style="font-size:13px;color:#dfe6f5;margin-bottom:10px;">—</div>
+    <div id="simDate" style="font-size:13px;color:#dfe6f5;">—</div>
+    <div id="simNote" style="font-size:10.5px;color:#7c87a3;line-height:1.4;margin:2px 0 10px;"></div>
     <div class="lbl-sec" id="uiTime">ĐIỀU KHIỂN THỜI GIAN</div>
     <div style="display:flex;align-items:center;gap:6px;margin:4px 0;">
       <button id="playBtn" aria-label="Tạm dừng" style="width:34px;height:26px;padding:0;font-size:11px;line-height:1;color:#dfe6f5;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.3);border-radius:6px;cursor:pointer;">❚❚</button>
@@ -304,36 +305,46 @@
 // ---- Language-independent body data ----
 const DATA = [
   {id:'sun', color:0xf6c24a, r:9, emissive:true, fly:32, tex:'sun.jpg', halo:true},
-  {id:'mercury', color:0xb5a99a, r:1.3, orbit:24, period:88, tex:'mercury.jpg'},
-  {id:'venus', color:0xe8c97a, r:2.2, orbit:35, period:225, tex:'venus.jpg'},
-  {id:'earth', color:0x4f93d8, r:2.3, orbit:48, period:365.25, tex:'earth.jpg',
+  {id:'mercury', color:0xb5a99a, r:1.3, orbit:24, period:88, spin:0.06, tex:'mercury.jpg'},
+  {id:'venus', color:0xe8c97a, r:2.2, orbit:35, period:225, tilt:2.6, spin:-0.04, tex:'venus.jpg'},
+  {id:'earth', color:0x4f93d8, r:2.3, orbit:48, period:365.25, tilt:23.4, moonTilt:5, tex:'earth.jpg',
    moons:[{id:'moon', color:0xc9ccd4, r:0.7, orbit:5, period:27.3, tex:'moon.jpg'}]},
-  {id:'mars', color:0xd2694a, r:1.7, orbit:64, period:687, tex:'mars.jpg',
+  {id:'mars', color:0xd2694a, r:1.7, orbit:64, period:687, tilt:25.2, tex:'mars.jpg',
    moons:[
-    {id:'phobos', color:0x9a8f85, r:0.38, orbit:3, period:0.32, tex:'moon.jpg', tint:0xb09a82, lumpy:true},
-    {id:'deimos', color:0x8a8078, r:0.32, orbit:4.4, period:1.26, tex:'moon.jpg', tint:0xc0ab90, lumpy:true}]},
-  {id:'jupiter', color:0xd9a778, r:6, orbit:100, period:4333, tex:'jupiter.jpg',
+    {id:'phobos', color:0x9a8f85, r:0.38, orbit:3, period:0.32, tex:'phobos.jpg', tint:0xd0b89c, lumpy:true},
+    {id:'deimos', color:0xc4ae96, r:0.32, orbit:4.4, period:1.26, photo:'deimos.jpg', lumpy:true}]},
+  {id:'jupiter', color:0xd9a778, r:6, orbit:100, period:4333, tilt:3.1, spin:0.6, tex:'jupiter.jpg',
    moons:[
     {id:'io', color:0xe3c569, r:0.6, orbit:8.5, period:1.77, tex:'io.jpg'},
     {id:'europa', color:0xc9c2ae, r:0.55, orbit:10.5, period:3.55, tex:'europa.jpg'},
     {id:'ganymede', color:0xa89a88, r:0.8, orbit:12.8, period:7.15, tex:'ganymede.jpg'},
     {id:'callisto', color:0x8f867c, r:0.75, orbit:15.2, period:16.7, tex:'callisto.jpg'}]},
-  {id:'saturn', color:0xe5cf9a, r:5.2, orbit:138, period:10759, rings:true, tex:'saturn.jpg',
+  {id:'saturn', color:0xe5cf9a, r:5.2, orbit:138, period:10759, tilt:26.7, spin:0.55, rings:true, tex:'saturn.jpg',
    moons:[
-    {id:'enceladus', color:0xdde4ea, r:0.4, orbit:9.5, period:1.37, tex:'moon.jpg', tint:0xe8f0f8},
-    {id:'titan', color:0xd8b06a, r:0.85, orbit:13, period:15.9, tex:'titan.webp'}]},
-  {id:'uranus', color:0x9fd8db, r:3.6, orbit:172, period:30687, tex:'uranus.jpg',
-   moons:[{id:'miranda', color:0xb8bfc9, r:0.4, orbit:6.5, period:1.41, tex:'moon.jpg', tint:0xc4ccd8}]},
-  {id:'neptune', color:0x5b7fd5, r:3.5, orbit:200, period:60190, tex:'neptune.jpg',
-   moons:[{id:'triton', color:0xc4b8c9, r:0.6, orbit:6.8, period:5.88, tex:'triton.jpg'}]},
+    {id:'enceladus', color:0xdde4ea, r:0.4, orbit:13.2, period:1.37, tex:'enceladus.jpg'},
+    {id:'titan', color:0xd8b06a, r:0.85, orbit:16.5, period:15.9, tex:'titan.webp'}]},
+  {id:'uranus', color:0x9fd8db, r:3.6, orbit:172, period:30687, tilt:97.8, thinRings:true, tex:'uranus.jpg',
+   moons:[{id:'miranda', color:0xb8bfc9, r:0.4, orbit:8.2, period:1.41, photo:'miranda.jpg'}]},
+  {id:'neptune', color:0x5b7fd5, r:3.5, orbit:200, period:60190, tilt:28.3, tex:'neptune.jpg',
+   moons:[{id:'triton', color:0xc4b8c9, r:0.6, orbit:6.8, period:5.88, retro:true, tex:'triton.jpg'}]},
   // --- Hành tinh lùn (dwarf planets) ---
   {id:'ceres', color:0x9a958c, r:0.45, orbit:78, period:1682, dwarf:true},
-  {id:'pluto', color:0xc9b29a, r:0.6, orbit:236, period:90560, dwarf:true,
+  {id:'pluto', color:0xc9b29a, r:0.6, orbit:236, period:90560, tilt:122.5, spin:0.08, dwarf:true,
    moons:[{id:'charon', color:0xa9a29a, r:0.3, orbit:2.4, period:6.39, dwarf:true}]},
-  {id:'haumea', color:0xd8d2c8, r:0.5, orbit:252, period:103468, lumpy:true, dwarf:true},
+  {id:'haumea', color:0xd8d2c8, r:0.5, orbit:252, period:103468, spin:0.9, lumpy:true, dwarf:true},
   {id:'makemake', color:0xc28658, r:0.5, orbit:268, period:112897, dwarf:true},
   {id:'eris', color:0xcfc8bd, r:0.6, orbit:300, period:204060, dwarf:true}
 ];
+
+// Kinh độ trung bình [độ lúc J2000, độ/ngày] -> vị trí gần đúng theo ngày thật; hành tinh lùn: kinh độ ngày 26/12/2026 (JPL Horizons)
+const MEAN_LON = {mercury:[252.25,4.0923344], venus:[181.98,1.6021302], earth:[100.46,0.9856474], mars:[355.43,0.5240208], jupiter:[34.35,0.0830853],
+  saturn:[50.08,0.0334442], uranus:[314.06,0.0117258], neptune:[304.35,0.0059810], moon:[218.32,13.1763965]};
+const LON_2026 = {ceres:103.8, pluto:304.6, haumea:213.6, makemake:192.1, eris:25.1};
+function startAngle(id, period){
+  const d = (Date.now() - Date.UTC(2000,0,1,12)) / 86400000;
+  const deg = MEAN_LON[id] ? MEAN_LON[id][0] + MEAN_LON[id][1]*d : id in LON_2026 ? LON_2026[id] + 360/period*(d - 9855) : Math.random()*360;
+  return (((deg % 360) + 360) % 360) * Math.PI / 180;
+}
 
 const PLANET_IDS = DATA.filter(d => d.id !== 'sun' && !d.dwarf).map(d => d.id);
 const DWARF_IDS = DATA.filter(d => d.dwarf).map(d => d.id);
@@ -341,7 +352,7 @@ const DWARF_IDS = DATA.filter(d => d.dwarf).map(d => d.id);
 const I18N = {
   vi: {
     locale:'vi-VN',
-    ui:{ title:'HỆ MẶT TRỜI', simDate:'NGÀY MÔ PHỎNG', time:'ĐIỀU KHIỂN THỜI GIAN', display:'HIỂN THỊ',
+    ui:{ title:'HỆ MẶT TRỜI', simDate:'NGÀY MÔ PHỎNG', simNote:'8 hành tinh ở gần đúng chỗ thật vào ngày này.', time:'ĐIỀU KHIỂN THỜI GIAN', display:'HIỂN THỊ',
       bodies:'THIÊN THỂ', searchPlaceholder:'🔍 Tìm thiên thể…', searchNoMatch:'Không tìm thấy thiên thể nào.', orbit:'Đường quỹ đạo', labels:'Nhãn tên', belt:'Vành tiểu hành tinh',
       hintDesktop:'Kéo = xoay · Lăn chuột = phóng to · Bấm = bay tới',
       hintMobile:'1 ngón = xoay · Chụm = phóng to · Chạm = bay tới',
@@ -394,7 +405,7 @@ const I18N = {
       saturn:{name:'Sao Thổ', desc:"Sao Thổ có những chiếc vành tuyệt đẹp, làm từ vô số mảnh băng và đá. Vành rất rộng nhưng lại rất mỏng, nhiều chỗ chỉ dày khoảng 10 mét, bằng một ngôi nhà ba tầng.", stats:[['Đường kính','116.460 km'],['Cách Mặt Trời','1,4 tỷ km'],['Một năm dài','29,5 năm'],['Số mặt trăng','293']]},
       enceladus:{name:'Enceladus', desc:"Mặt trăng trắng xóa vì phủ đầy băng. Ở gần cực nam có những khe nứt phun hơi nước và vụn băng ra ngoài, tạo thành một chiếc vành của Sao Thổ.", stats:[['Đường kính','504 km'],['Bay một vòng','1,4 ngày']]},
       titan:{name:'Titan', desc:"Titan có lớp không khí dày màu cam. Ở đây cũng có sông và hồ, nhưng không chứa nước mà chứa metan lỏng. Trên Trái Đất, metan là một chất khí.", stats:[['Đường kính','5.150 km'],['Bay một vòng','15,9 ngày']]},
-      uranus:{name:'Sao Thiên Vương', desc:"Sao Thiên Vương nằm nghiêng hẳn sang một bên. Vì thế, mỗi cực của nó sáng suốt khoảng 42 năm rồi lại tối suốt khoảng 42 năm! Khí metan làm cho nó có màu xanh nhạt.", stats:[['Đường kính','50.724 km'],['Cách Mặt Trời','2,9 tỷ km'],['Một năm dài','84 năm'],['Số mặt trăng','29']]},
+      uranus:{name:'Sao Thiên Vương', desc:"Sao Thiên Vương nằm nghiêng hẳn sang một bên. Vì thế, mỗi cực của nó sáng suốt khoảng 42 năm rồi lại tối suốt khoảng 42 năm! Khí metan làm cho nó có màu xanh nhạt. Nó cũng có vành, nhưng rất mỏng và mờ.", stats:[['Đường kính','50.724 km'],['Cách Mặt Trời','2,9 tỷ km'],['Một năm dài','84 năm'],['Số mặt trăng','29']]},
       miranda:{name:'Miranda', desc:"Miranda trông rất lạ, như được ghép lại từ nhiều mảnh khác nhau. Nơi này có một vách đá cao khoảng 20 km.", stats:[['Đường kính','471 km'],['Bay một vòng','1,4 ngày']]},
       neptune:{name:'Sao Hải Vương', desc:"Hành tinh xa Mặt Trời nhất, vừa tối vừa lạnh. Gió ở đây mạnh nhất, tới 2.100 km mỗi giờ. Các nhà khoa học đã dùng toán để đoán ra chỗ của nó trước khi nhìn thấy nó!", stats:[['Đường kính','49.244 km'],['Cách Mặt Trời','4,5 tỷ km'],['Một năm dài','165 năm'],['Số mặt trăng','16']]},
       triton:{name:'Triton', desc:"Triton bay ngược với chiều quay của Sao Hải Vương. Có lẽ ngày xưa nó bay tự do rồi bị Sao Hải Vương kéo về. Ở đây lạnh tới -235°C.", stats:[['Đường kính','2.707 km'],['Bay một vòng','5,9 ngày']]},
@@ -408,7 +419,7 @@ const I18N = {
   },
   en: {
     locale:'en-US',
-    ui:{ title:'SOLAR SYSTEM', simDate:'SIMULATION DATE', time:'TIME CONTROL', display:'DISPLAY',
+    ui:{ title:'SOLAR SYSTEM', simDate:'SIMULATION DATE', simNote:'The 8 planets are close to their real places on this date.', time:'TIME CONTROL', display:'DISPLAY',
       bodies:'BODIES', searchPlaceholder:'🔍 Search bodies…', searchNoMatch:'No bodies found.', orbit:'Orbit lines', labels:'Labels', belt:'Asteroid belt',
       hintDesktop:'Drag = orbit · Scroll = zoom · Click = fly to',
       hintMobile:'1 finger = orbit · Pinch = zoom · Tap = fly to',
@@ -461,7 +472,7 @@ const I18N = {
       saturn:{name:'Saturn', desc:"Saturn has beautiful rings made of countless pieces of ice and rock. The rings are very wide but very thin: in many places only about 10 meters, like a three-storey house.", stats:[['Diameter','116,460 km'],['Distance from Sun','1.4 billion km'],['One year lasts','29.5 years'],['Moons','293']]},
       enceladus:{name:'Enceladus', desc:"A bright white moon covered in ice. Cracks near its south pole spray water vapor and bits of ice into space, making one of Saturn's rings.", stats:[['Diameter','504 km'],['One trip around','1.4 days']]},
       titan:{name:'Titan', desc:"Titan has thick, orange air. It has rivers and lakes too, but they are filled with liquid methane instead of water. On Earth, methane is a gas.", stats:[['Diameter','5,150 km'],['One trip around','15.9 days']]},
-      uranus:{name:'Uranus', desc:"Uranus is tipped over on its side. So each of its poles has about 42 years of light, then about 42 years of dark! Methane gas gives it a pale blue color.", stats:[['Diameter','50,724 km'],['Distance from Sun','2.9 billion km'],['One year lasts','84 years'],['Moons','29']]},
+      uranus:{name:'Uranus', desc:"Uranus is tipped over on its side. So each of its poles has about 42 years of light, then about 42 years of dark! Methane gas gives it a pale blue color. It has rings too, but they are thin and faint.", stats:[['Diameter','50,724 km'],['Distance from Sun','2.9 billion km'],['One year lasts','84 years'],['Moons','29']]},
       miranda:{name:'Miranda', desc:"Miranda looks very strange, as if it was put together from different pieces. It has a cliff about 20 km high.", stats:[['Diameter','471 km'],['One trip around','1.4 days']]},
       neptune:{name:'Neptune', desc:"The farthest planet from the Sun, both dark and cold. It has the fastest winds, up to 2,100 km per hour. Scientists used math to work out where it was before they ever saw it!", stats:[['Diameter','49,244 km'],['Distance from Sun','4.5 billion km'],['One year lasts','165 years'],['Moons','16']]},
       triton:{name:'Triton', desc:"Triton travels the opposite way to Neptune's spin. Maybe it once flew free, until Neptune pulled it in. It is -235°C there.", stats:[['Diameter','2,707 km'],['One trip around','5.9 days']]},
@@ -483,9 +494,9 @@ const FUN = {
     venus:'Sao Kim là hành tinh nóng nhất hệ, dù không gần Mặt Trời nhất! 🌋',
     earth:'Hành tinh duy nhất ta biết có sự sống — ngôi nhà của chúng mình! 🌍',
     moon:'Trên Mặt Trăng, em nhảy cao gấp 6 lần trên Trái Đất! 🦘',
-    mars:'Sao Hỏa có ngọn núi cao gần gấp 3 lần đỉnh Everest! 🏔️',
+    mars:'Sao Hỏa có ngọn núi lửa cao gấp hai lần rưỡi đỉnh Everest! 🏔️',
     phobos:'Phobos trông y như một củ khoai tây bay trong vũ trụ! 🥔',
-    deimos:'Deimos nhỏ xíu, em nhảy thật mạnh là bay luôn vào vũ trụ! 🪨',
+    deimos:'Ở Deimos, em nhảy một cái là lơ lửng hơn mười phút mới rơi xuống! 🪨',
     jupiter:'Sao Mộc to đến mức nhét vừa hơn 1.300 Trái Đất! 🪐',
     io:'Io có hơn 400 núi lửa phun trào — nhiều nhất Hệ Mặt Trời! 🌋',
     europa:'Dưới lớp băng của Europa có thể là một đại dương khổng lồ! 🧊',
@@ -511,9 +522,9 @@ const FUN = {
     venus:'Venus is the hottest planet — even though it is not the closest to the Sun! 🌋',
     earth:'The only planet we know with life — our home! 🌍',
     moon:'On the Moon you can jump 6 times higher than on Earth! 🦘',
-    mars:'Mars has a mountain almost 3 times taller than Mount Everest! 🏔️',
+    mars:'Mars has a volcano two and a half times as tall as Mount Everest! 🏔️',
     phobos:'Phobos looks just like a potato flying through space! 🥔',
-    deimos:'Deimos is so tiny that a strong jump could fling you off it! 🪨',
+    deimos:'On Deimos, one jump would keep you floating for more than ten minutes! 🪨',
     jupiter:'Jupiter is so huge that over 1,300 Earths could fit inside! 🪐',
     io:'Io has over 400 erupting volcanoes — the most in the solar system! 🌋',
     europa:"Under Europa's ice may lie a giant hidden ocean! 🧊",
@@ -557,7 +568,7 @@ const QUIZ = [
   {answer:'moon',     cat:'moon', q:{vi:'Đâu là MẶT TRĂNG của Trái Đất?', en:"Which is Earth's MOON?"}},
   {answer:'ganymede', cat:'moon', q:{vi:'Mặt trăng nào TO nhất Hệ Mặt Trời?', en:'Which is the BIGGEST moon in the solar system?'}},
   {answer:'io',       cat:'moon', q:{vi:'Mặt trăng nào có nhiều NÚI LỬA nhất?', en:'Which moon has the most VOLCANOES?'}},
-  {answer:'europa',   cat:'moon', q:{vi:'Mặt trăng nào có thể có ĐẠI DƯƠNG dưới lớp băng?', en:'Which moon has a hidden OCEAN under ice?'}},
+  {answer:'enceladus', cat:'moon', q:{vi:'Mặt trăng nào của Sao Thổ PHUN nước và băng như đài phun nước?', en:'Which moon of Saturn SPRAYS water and ice like a fountain?'}},
   {answer:'titan',    cat:'moon', q:{vi:'Mặt trăng nào có lớp KHÔNG KHÍ dày màu cam?', en:'Which moon has thick, orange AIR?'}},
   {answer:'triton',   cat:'moon', q:{vi:'Mặt trăng nào của Sao Hải Vương bay NGƯỢC chiều?', en:"Which of Neptune's moons orbits BACKWARDS?"}},
   // --- Hành tinh lùn ---
@@ -569,28 +580,29 @@ const QUIZ = [
 ];
 
 // Trọng lực bề mặt so với Trái Đất (g = 1) — để tính cân nặng của bé trên mỗi thiên thể
-const GRAV = {sun:27.0, mercury:0.38, venus:0.91, earth:1.0, moon:0.17, mars:0.38, jupiter:2.53, saturn:1.07, uranus:0.89, neptune:1.14,
+const GRAV = {sun:28.0, mercury:0.38, venus:0.91, earth:1.0, moon:0.17, mars:0.38, jupiter:2.53, saturn:1.07, uranus:0.89, neptune:1.14,
   ceres:0.03, pluto:0.06, charon:0.03, haumea:0.04, makemake:0.05, eris:0.08};
 
+// Chiếu từ toạ độ sao thật (xích kinh/xích vĩ), đúng như nhìn lên trời: bắc ở trên, đông bên TRÁI.
 // ---- Chòm sao: toạ độ sao chuẩn hoá (x phải, y lên, ~ -1..1) + cạnh nối + sao sáng ----
 const CONST = [
   {id:'orion', name:{vi:'Lạp Hộ (Orion)', en:'Orion'},
-   stars:[[-0.5,0.9],[0.5,0.95],[-0.18,0.05],[0,0],[0.18,-0.05],[-0.45,-0.9],[0.5,-0.95]],
+   stars:[[-0.56,0.95],[0.27,0.83],[-0.16,-0.09],[-0.04,-0.01],[0.08,0.09],[-0.35,-0.95],[0.56,-0.79]],
    edges:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[5,6]], bright:[0,6]},
   {id:'ursa', name:{vi:'Gấu Lớn (Bắc Đẩu)', en:'Ursa Major (Big Dipper)'},
-   stars:[[0.7,0.45],[0.7,0.0],[0.25,-0.05],[0.3,0.35],[-0.05,0.45],[-0.4,0.5],[-0.75,0.6]],
+   stars:[[0.81,0.46],[0.95,0.07],[0.43,-0.25],[0.18,-0.01],[-0.23,-0.08],[-0.56,-0.1],[-0.95,-0.46]],
    edges:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]], bright:[0]},
   {id:'cassiopeia', name:{vi:'Tiên Hậu (Cassiopeia)', en:'Cassiopeia'},
-   stars:[[-0.8,-0.2],[-0.4,0.5],[0.0,-0.1],[0.4,0.5],[0.8,0.0]],
+   stars:[[0.95,-0.11],[0.37,-0.59],[0.02,0.04],[-0.52,-0.01],[-0.95,0.59]],
    edges:[[0,1],[1,2],[2,3],[3,4]], bright:[]},
   {id:'scorpius', name:{vi:'Bọ Cạp (Scorpius)', en:'Scorpius'},
-   stars:[[0.55,0.75],[0.3,0.5],[0.0,0.3],[-0.15,-0.05],[-0.1,-0.35],[0.1,-0.6],[0.45,-0.6]],
-   edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]], bright:[2]},
+   stars:[[0.8,0.95],[0.87,0.71],[0.87,0.41],[0.31,0.42],[-0.06,-0.2],[-0.08,-0.5],[-0.12,-0.84],[-0.38,-0.93],[-0.75,-0.95],[-0.87,-0.64],[-0.75,-0.47]],
+   edges:[[0,1],[1,2],[1,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10]], bright:[3]},
   {id:'leo', name:{vi:'Sư Tử (Leo)', en:'Leo'},
-   stars:[[-0.5,-0.25],[-0.6,0.1],[-0.45,0.4],[-0.6,0.65],[0.7,0.1],[0.2,-0.05]],
-   edges:[[0,1],[1,2],[2,3],[0,5],[5,4]], bright:[0]},
+   stars:[[0.64,-0.45],[0.65,-0.15],[0.45,0.04],[0.5,0.27],[0.84,0.45],[0.95,0.32],[-0.36,0.1],[-0.95,-0.24],[-0.38,-0.22]],
+   edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7],[7,8],[8,6],[8,0]], bright:[0]},
   {id:'cygnus', name:{vi:'Thiên Nga (Cygnus)', en:'Cygnus (Northern Cross)'},
-   stars:[[0,0.9],[0,-0.9],[-0.75,0.0],[0.75,0.0],[0,0.0]],
+   stars:[[-0.69,0.95],[0.91,-0.95],[-0.91,-0.29],[0.4,0.93],[-0.34,0.37]],
    edges:[[0,4],[4,1],[2,4],[4,3]], bright:[0]}
 ];
 </script>
@@ -724,14 +736,22 @@ function boot(){
 
   // ---- bodies ----
   const bodies = [];
+  // Nhìn từ phía bắc (+Y), quỹ đạo đi NGƯỢC chiều kim đồng hồ -> z = -sin. Vệ tinh luôn quay một mặt về hành tinh mẹ.
+  function placeBody(b){
+    if (!b.orbit) return;
+    b.pivot.position.set(Math.cos(b.angle)*b.orbit, 0, -Math.sin(b.angle)*b.orbit);
+    if (b.parent) b.mesh.rotation.y = b.angle + Math.PI;
+  }
   function makeBody(cfg, parent){
     let geo;
     if (cfg.lumpy){
-      geo = new THREE.SphereGeometry(cfg.r, 10, 8);
-      const p = geo.attributes.position;
+      geo = new THREE.SphereGeometry(cfg.r, 28, 20);
+      const p = geo.attributes.position, seed = cfg.r * 37;
       for (let i=0;i<p.count;i++){
-        const s = 0.72 + Math.sin(i*12.9898)*0.5*0.28 + Math.random()*0.22;
-        p.setXYZ(i, p.getX(i)*s, p.getY(i)*s*0.85, p.getZ(i)*s);
+        // độ méo tính theo hướng của đỉnh -> các đỉnh trùng nhau méo như nhau, bề mặt không bị nứt
+        const x = p.getX(i)/cfg.r, y = p.getY(i)/cfg.r, z = p.getZ(i)/cfg.r;
+        const s = 0.88 + 0.10*Math.sin(2.3*x + seed) + 0.07*Math.sin(3.1*y + 1.7*z + seed*2) + 0.05*Math.sin(4.9*z - 2.2*x + seed*3);
+        p.setXYZ(i, p.getX(i)*s*1.08, p.getY(i)*s*0.85, p.getZ(i)*s);
       }
       geo.computeVertexNormals();
     } else {
@@ -745,10 +765,16 @@ function boot(){
     }
     const mesh = new THREE.Mesh(geo, mat);
     const pivot = new THREE.Object3D();
-    (parent ? parent.mesh : scene).add(pivot);
+    (parent ? parent.moonPlane : scene).add(pivot);
     pivot.add(mesh);
-    mesh.position.x = cfg.orbit || 0;
-    const b = {...cfg, mesh, pivot, parent, angle: Math.random()*Math.PI*2, indent: parent?1:0};
+    const tilt = (cfg.tilt || 0) * Math.PI / 180;
+    mesh.rotation.order = 'ZYX';                   // tự quay quanh trục trước, rồi mới nghiêng trục
+    mesh.rotation.z = tilt;
+    const moonPlane = new THREE.Object3D();        // mặt phẳng quỹ đạo vệ tinh: theo xích đạo hành tinh (riêng Mặt Trăng: 5°)
+    moonPlane.rotation.z = 'moonTilt' in cfg ? cfg.moonTilt * Math.PI / 180 : tilt;
+    pivot.add(moonPlane);
+    const b = {...cfg, mesh, pivot, moonPlane, parent, angle: cfg.orbit ? startAngle(cfg.id, cfg.period) : 0, indent: parent?1:0};
+    placeBody(b);
     mesh.userData.body = b;
     bodies.push(b);
     if (cfg.orbit){
@@ -756,7 +782,7 @@ function boot(){
       for (let i=0;i<=128;i++){ const a = i/128*Math.PI*2; pts.push(new THREE.Vector3(Math.cos(a)*cfg.orbit, 0, Math.sin(a)*cfg.orbit)); }
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
         new THREE.LineBasicMaterial({color: parent?0x2e3a5c:0x39466e, transparent:true, opacity: parent?0.35:0.5}));
-      (parent ? parent.mesh : scene).add(line);
+      (parent ? parent.moonPlane : scene).add(line);
       b.orbitLine = line;
     }
     return b;
@@ -779,7 +805,13 @@ function boot(){
       const rMat = new THREE.MeshBasicMaterial({color:0xcdb98c, side:THREE.DoubleSide, transparent:true, opacity:0.85});
       loadTex('saturn-ring.png', t => { rMat.map = t; rMat.color.set(0xffffff); rMat.needsUpdate = true; });
       const ring = new THREE.Mesh(rGeo, rMat);
-      ring.rotation.x = Math.PI/2 - 0.45;
+      ring.rotation.x = Math.PI/2;   // nằm trên xích đạo; độ nghiêng đi theo trục Sao Thổ
+      b.mesh.add(ring);
+    }
+    if (cfg.thinRings) for (const [a, w] of [[1.62, 0.03], [1.8, 0.05]]){   // vành mỏng, mờ của Sao Thiên Vương
+      const ring = new THREE.Mesh(new THREE.RingGeometry(cfg.r*a, cfg.r*(a+w), 96),
+        new THREE.MeshBasicMaterial({color:0xa9c4cc, side:THREE.DoubleSide, transparent:true, opacity:0.45}));
+      ring.rotation.x = Math.PI/2;
       b.mesh.add(ring);
     }
     if (cfg.moons) for (const m of cfg.moons) byId[m.id] = makeBody({...m, fly: m.r*7+2.5}, b);
@@ -843,13 +875,14 @@ function boot(){
     cmpX += r;
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 26), byId[id].mesh.material);
     mesh.position.set(cmpX, 0, 0);
+    mesh.rotation.order = 'ZYX'; mesh.rotation.z = byId[id].mesh.rotation.z;
     compareGroup.add(mesh);
     if (id === 'saturn'){
       const rg = new THREE.RingGeometry(r*1.4, r*2.3, 64);
       const pos = rg.attributes.position, uv = rg.attributes.uv, mid = r*1.85, v3 = new THREE.Vector3();
       for (let k=0;k<pos.count;k++){ v3.fromBufferAttribute(pos, k); uv.setXY(k, v3.length() < mid ? 0 : 1, 1); }
       const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({color:0xcdb98c, side:THREE.DoubleSide, transparent:true, opacity:0.8}));
-      ring.rotation.x = Math.PI/2 - 0.45;
+      ring.rotation.x = Math.PI/2;
       mesh.add(ring);
     }
     const lbl = document.createElement('div');
@@ -1005,7 +1038,9 @@ function boot(){
     const funTxt = (FUN[lang] && FUN[lang][b.id]) || '';
     funEl.textContent = funTxt; funEl.style.display = funTxt ? '' : 'none';
     const img = document.getElementById('ipImg');
-    if (b.tex){ img.style.display = ''; img.onerror = () => { img.onerror=null; img.src = TEX_CDN + b.tex; }; img.src = TEX_LOCAL + b.tex; }
+    img.style.objectFit = b.photo ? 'contain' : 'cover';
+    if (b.photo){ img.style.display = ''; img.onerror = () => { img.style.display = 'none'; }; img.src = TEX_LOCAL + b.photo; }
+    else if (b.tex){ img.style.display = ''; img.onerror = () => { img.onerror=null; img.src = TEX_CDN + b.tex; }; img.src = TEX_LOCAL + b.tex; }
     else img.style.display = 'none';
     const st = document.getElementById('ipStats');
     st.innerHTML = '';
@@ -1029,6 +1064,7 @@ function boot(){
     const u = T().ui;
     document.getElementById('uiTitle').textContent = u.title;
     document.getElementById('uiSimDate').textContent = u.simDate;
+    document.getElementById('simNote').textContent = u.simNote;
     document.getElementById('uiTime').textContent = u.time;
     document.getElementById('uiDisplay').textContent = u.display;
     document.getElementById('uiBodies').textContent = u.bodies;
@@ -1644,7 +1680,7 @@ function boot(){
       updatePhaseReadout();
     }
     const rad = phaseAngle * Math.PI / 180;
-    pMoon.position.set(Math.cos(rad) * PR, 0, Math.sin(rad) * PR);
+    pMoon.position.set(Math.cos(rad) * PR, 0, -Math.sin(rad) * PR);
     pEarth.rotation.y += 0.25 * dt;
     const ecl = eclipseType(phaseAngle);
     if (ecl === 'lunar'){ pMoonMat.color.setHex(0x7e2c18); pMoonMat.emissive.setHex(0x4a0f06); }
@@ -1763,7 +1799,7 @@ function boot(){
       updateSeasonReadout();
     }
     const rad = seasonAngle * Math.PI / 180;
-    sEarthOrbit.position.set(Math.cos(rad) * SEASON_RO, 0, Math.sin(rad) * SEASON_RO);
+    sEarthOrbit.position.set(Math.cos(rad) * SEASON_RO, 0, -Math.sin(rad) * SEASON_RO);
     if (!reduceMotion) seasonSpin += 1.1 * dt;       // daily rotation -> day/night sweep
     sEarth.rotation.y = seasonSpin;
     sRenderer.render(sScene, sCam);
@@ -1824,6 +1860,7 @@ function boot(){
     if (handled) e.preventDefault();
   });
 
+  window.__solar = {bodies, byId};   // chỉ để tests/runtime.py kiểm tra mô hình
   applyLang();
   selectBody(byId[urlParams.get('body')] || byId.sun);
   if (isMobile) ip.style.display = 'none';
@@ -1842,16 +1879,16 @@ function boot(){
     if (playing){
       days += speed*dt;
       for (const b of bodies) if (b.period){
-        b.angle += (2*Math.PI/b.period)*speed*dt;
-        b.mesh.position.set(Math.cos(b.angle)*b.orbit, 0, Math.sin(b.angle)*b.orbit);
+        b.angle += (b.retro ? -1 : 1)*(2*Math.PI/b.period)*speed*dt;
+        placeBody(b);
       }
       beltGroup.rotation.y += (2*Math.PI/1800)*speed*dt;
       const d = new Date(startDate.getTime() + days*86400000);
       document.getElementById('simDate').textContent = d.toLocaleDateString(T().locale, {month:'short', day:'numeric', year:'numeric'});
     }
     if (!reduceMotion){
-      for (const b of bodies) b.mesh.rotation.y += 0.3*dt;
-      if (compareMode) for (const c of compareItems) c.mesh.rotation.y += 0.2*dt;
+      if (playing) for (const b of bodies) if (!b.parent) b.mesh.rotation.y += (b.spin || 0.3)*dt;
+      if (compareMode) for (const c of compareItems) c.mesh.rotation.y += 0.7*(byId[c.id].spin || 0.3)*dt;
       if (distanceMode) for (const c of distanceItems) c.mesh.rotation.y += 0.2*dt;
     }
 

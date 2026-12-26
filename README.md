@@ -88,3 +88,5 @@ Mọi tính năng ở mục [✨ Tính năng](#-tính-năng) đều đã có tro
 ## 📜 Giấy phép & nguồn
 
 - Ý tưởng & texture gốc: [KyleGough/solar-system](https://github.com/KyleGough/solar-system), [locphamnguyen/solar-system-3d](https://github.com/locphamnguyen/solar-system-3d).
+- Ảnh: Phobos — PDS/Phil Stooke (phạm vi công cộng); Enceladus — Cassini, PIA14937 (phạm vi công cộng); Deimos — NASA/JPL-Caltech/University of Arizona, PIA11826; Miranda — NASA/JPL-Caltech, PIA18185.
+- Vị trí thiên thể: JPL Horizons.
