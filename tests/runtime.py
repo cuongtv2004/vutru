@@ -98,6 +98,11 @@ def main():
               seen == [f"Hành tinh {i}/8" for i in range(1, 9)] + [f"Hành tinh lùn {i}/5" for i in range(1, 6)], str(seen))
         page.click("#tourExit"); page.wait_for_timeout(300)
 
+        # Lời văn cho bé: mô tả ngắn, đủ hai ngôn ngữ
+        long = page.evaluate("""() => ['vi','en'].flatMap(l => DATA.flatMap(d => [d, ...(d.moons || [])]).filter(d => {
+            const x = I18N[l].bodies[d.id].desc; return !x || x.length > 220 || !FUN[l][d.id]; }).map(d => l + ':' + d.id))""")
+        check("descriptions are kid-length in both languages", not long, str(long))
+
         # Body type labels: 8 planets vs 5 dwarf planets
         heads = page.eval_on_selector_all("#bodyList .body-group", "els=>els.map(e=>e.textContent)")
         check("body list grouped by type", heads == ["NGÔI SAO", "8 HÀNH TINH", "5 HÀNH TINH LÙN"], str(heads))
@@ -106,7 +111,7 @@ def main():
         check("info panel labels every body's type", len(kinds) == 26
               and sum("Hành tinh thứ" in k for k in kinds) == 8
               and sum("Hành tinh lùn" in k for k in kinds) == 5
-              and sum("Vệ tinh của" in k for k in kinds) == 12, str(kinds))
+              and sum("Mặt trăng (vệ tinh) của" in k for k in kinds) == 12, str(kinds))
 
         # Quiz: setup screen -> begin -> play through -> result + high score
         page.click("#quizStartBtn"); page.wait_for_timeout(400)
@@ -280,12 +285,16 @@ def main():
         check("corner buttons don't cover info title/close (1024x768)", not hidden, str(hidden))
         page3.set_viewport_size({"width": 1024, "height": 400}); page3.wait_for_timeout(200)
         page3.eval_on_selector("#infoPanel", "e=>{e.scrollTop = e.scrollHeight;}")
-        top_hit = page3.evaluate("""() => {
-            const r = document.getElementById('langBtn').getBoundingClientRect();
-            const el = document.elementsFromPoint(r.left + r.width/2, r.top + r.height/2)[1];
-            return el ? el.id : '';
+        # nội dung cuộn bị cắt tại mép trong của viền (clientTop) -> mép đó phải nằm dưới các nút.
+        # Không dùng elementsFromPoint: nó liệt kê cả phần chữ đã bị cắt.
+        clip = page3.evaluate("""() => {
+            const e = document.getElementById('infoPanel');
+            return {scrolled: e.scrollTop, overflow: getComputedStyle(e).overflowY,
+                    textTop: e.getBoundingClientRect().top + e.clientTop,
+                    btnBottom: Math.max(...['shareBtn','langBtn','musicBtn'].map(i => document.getElementById(i).getBoundingClientRect().bottom))};
         }""")
-        check("scrolled info text stays below corner buttons", top_hit == "infoPanel", top_hit)
+        check("scrolled info text stays below corner buttons", clip["scrolled"] > 0
+              and clip["overflow"] == "auto" and clip["textTop"] >= clip["btnBottom"], str(clip))
         page3.set_viewport_size({"width": 1024, "height": 768}); page3.wait_for_timeout(200)
         page3.eval_on_selector("#infoPanel", "e=>{e.scrollTop = 0;}")
         r = page3.evaluate("""() => { const r = document.getElementById('ipClose').getBoundingClientRect();

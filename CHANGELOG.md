@@ -7,6 +7,12 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Nội dung — Lời văn cho bé 9 tuổi
+- Viết lại mô tả của cả 26 thiên thể (Việt + Anh): câu ngắn, từ quen thuộc, bỏ thuật ngữ khó (nhiệt hạch, khóa thủy triều, regolith…).
+- Số liệu dễ hiểu hơn: khoảng cách tính bằng **triệu/tỷ km** thay cho AU, "Chu kỳ quỹ đạo" thành **"Một năm dài"**; chế độ Khoảng cách thật giải thích AU là gì.
+- Đơn giản hoá chú thích các chế độ, câu đố và vài fun fact (đã sinh lại audio); xưng hô thống nhất là "em".
+- Kiểm thử: +1 check (79 tổng) giữ mô tả dưới 220 ký tự.
+
 ## Nội dung — Phân biệt 8 hành tinh với 5 hành tinh lùn
 - Tour không còn đếm "1/14" (dễ hiểu nhầm là 14 hành tinh) mà ghi **Hành tinh 1/8 … Hành tinh lùn 1/5**; danh sách thiên thể chia nhóm; bảng thông tin ghi rõ loại (ngôi sao / hành tinh thứ mấy / hành tinh lùn / vệ tinh của ai).
 - Cập nhật số vệ tinh theo NASA/JPL (12/2026): Sao Mộc 115, Sao Thổ 293, Sao Thiên Vương 29; thêm vệ tinh của Haumea (2) và Makemake (1).
