@@ -7,6 +7,14 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Dễ dùng hơn — Thông báo, âm thanh, thêm câu đố
+- **Đố vui**: thêm 17 câu, chủ đề nào cũng có ít nhất 10 câu (tổng 41 câu).
+- Chọn "Đọc lời kể" khi đang tắt tiếng thì **tự bật tiếng** và có thông báo; mở lại trang mà trước đó đang bật nhạc thì nhạc phát từ lần chạm đầu tiên.
+- Bấm 🔗 có **thông báo đã chép**; phím Esc đóng được bảng Cân nặng khi đang gõ số.
+- Cảnh mùa và pha Mặt Trăng dùng **bề mặt thật** của Trái Đất, Mặt Trăng nên thấy rõ Trái Đất tự quay; cảnh mùa không còn bị cắt mép.
+- Nhãn cho trình đọc màn hình đổi theo ngôn ngữ.
+- Kiểm thử: +7 checks (105 tổng).
+
 ## Sửa lỗi — Các chế độ xem, đố vui, đọc lời kể
 - **So sánh kích thước & Khoảng cách thật**: mở ra là thấy đủ mọi thiên thể (cả trên điện thoại), nhãn không đè nhau, không còn mặt tối; kéo để trượt sang hai bên, phóng to để xem kỹ, bấm vào thiên thể để bay tới.
 - **Đố vui**: thoát sau câu cuối không còn bật bảng kết quả; đổi ngôn ngữ không đặt lại đồng hồ; mở "Cân nặng" thì kết thúc lượt đố.

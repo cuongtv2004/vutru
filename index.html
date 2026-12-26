@@ -133,6 +133,8 @@
     #ipClose { width:40px !important; height:40px !important; }
     #tourBar { bottom:auto; top:calc(62px + env(safe-area-inset-top)); }
   }
+  #toast { position:absolute; left:50%; top:calc(64px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:80; max-width:min(86vw,360px); width:max-content; box-sizing:border-box; padding:10px 16px; font-size:13px; font-weight:bold; line-height:1.4; text-align:center; color:#0a1e14; background:#8ff0c4; border-radius:12px; opacity:0; pointer-events:none; transition:opacity 0.25s; }
+  #toast.on { opacity:1; }
   .row-label { position:absolute; left:0; top:0; font-size:11px; line-height:14px; color:rgba(225,232,248,0.92); background:rgba(6,8,15,0.8); padding:0 3px; border-radius:3px; white-space:nowrap; }
   .row-label i { position:absolute; top:100%; width:1px; background:rgba(140,160,210,0.55); }
   /* Accessibility */
@@ -289,6 +291,7 @@
   <div id="compareCap"></div>
   <div id="distanceCap"></div>
   <div id="constCap"></div>
+  <div id="toast" aria-hidden="true"></div>
 
   <div id="loader">
     <div class="planet-spin"></div>
@@ -354,7 +357,10 @@ const DWARF_IDS = DATA.filter(d => d.dwarf).map(d => d.id);
 const I18N = {
   vi: {
     locale:'vi-VN',
-    ui:{ title:'HỆ MẶT TRỜI', simDate:'NGÀY MÔ PHỎNG', simNote:'8 hành tinh ở gần đúng chỗ thật vào ngày này.', time:'ĐIỀU KHIỂN THỜI GIAN', display:'HIỂN THỊ',
+    ui:{ aria:{ pause:'Tạm dừng', play:'Chạy', ids:{ space:'Mô hình 3D Hệ Mặt Trời. Phím mũi tên để xoay, + và - để phóng to, thu nhỏ', menuBtn:'Mở danh sách thiên thể', shareBtn:'Chép liên kết chia sẻ', langBtn:'Đổi sang tiếng Anh',
+        spd:'Tốc độ thời gian', ipClose:'Đóng', quizExit:'Thoát đố vui', phaseSlider:'Vị trí Mặt Trăng', seasonSlider:'Thời điểm trong năm',
+        tourPrev:'Trước', tourPlay:'Tạm dừng hoặc chạy tiếp', tourNext:'Tiếp', tourExit:'Thoát khám phá' } },
+      title:'HỆ MẶT TRỜI', simDate:'NGÀY MÔ PHỎNG', simNote:'8 hành tinh ở gần đúng chỗ thật vào ngày này.', time:'ĐIỀU KHIỂN THỜI GIAN', display:'HIỂN THỊ',
       bodies:'THIÊN THỂ', searchPlaceholder:'🔍 Tìm thiên thể…', searchNoMatch:'Không tìm thấy thiên thể nào.', orbit:'Đường quỹ đạo', labels:'Nhãn tên', belt:'Vành tiểu hành tinh',
       hintDesktop:'Kéo = xoay · Lăn chuột = phóng to · Bấm = bay tới',
       hintMobile:'1 ngón = xoay · Chụm = phóng to · Chạm = bay tới',
@@ -381,7 +387,7 @@ const I18N = {
       quizBest:(s,t,p)=>'🏆 Kỷ lục: '+s+'/'+t+' ('+p+'%)', quizNoBest:'🏆 Chưa có kỷ lục — chơi thử nào!', quizNewRecord:'🎉 Kỷ lục mới!',
       compareStart:'📏 So sánh kích thước',
       compareCap:'Kích thước thật của các hành tinh so với nhau · 🔵 5 hành tinh lùn bé xíu ở cuối hàng · ☀️ Mặt Trời còn to hơn Sao Mộc khoảng 10 lần nữa! · 👆 Kéo sang hai bên hoặc phóng to để xem kỹ.',
-      shareCopied:'Đã chép liên kết! 🔗',
+      shareCopied:'Đã chép liên kết! 🔗', shareFailed:'Chưa chép được. Em chép địa chỉ ở trên cùng trình duyệt nhé!', soundForNarration:'Đã bật tiếng để đọc cho em nghe 🔊',
       distanceStart:'🛰️ Khoảng cách thật',
       distanceCap:'1 AU là quãng đường từ Mặt Trời đến Trái Đất · Sao Hải Vương xa gấp 30 lần như thế, còn Eris xa gấp 68 lần! · 🪐 Các hành tinh được vẽ to lên cho dễ nhìn. · 👆 Phóng to rồi kéo sang hai bên để xem kỹ.',
       constStart:'✨ Chòm sao',
@@ -421,7 +427,10 @@ const I18N = {
   },
   en: {
     locale:'en-US',
-    ui:{ title:'SOLAR SYSTEM', simDate:'SIMULATION DATE', simNote:'The 8 planets are close to their real places on this date.', time:'TIME CONTROL', display:'DISPLAY',
+    ui:{ aria:{ pause:'Pause', play:'Play', ids:{ space:'3D model of the solar system. Arrow keys to turn, + and - to zoom', menuBtn:'Open the list of bodies', shareBtn:'Copy share link', langBtn:'Switch to Vietnamese',
+        spd:'Time speed', ipClose:'Close', quizExit:'Leave the quiz', phaseSlider:'Position of the Moon', seasonSlider:'Time of year',
+        tourPrev:'Previous', tourPlay:'Pause or continue', tourNext:'Next', tourExit:'Leave the tour' } },
+      title:'SOLAR SYSTEM', simDate:'SIMULATION DATE', simNote:'The 8 planets are close to their real places on this date.', time:'TIME CONTROL', display:'DISPLAY',
       bodies:'BODIES', searchPlaceholder:'🔍 Search bodies…', searchNoMatch:'No bodies found.', orbit:'Orbit lines', labels:'Labels', belt:'Asteroid belt',
       hintDesktop:'Drag = orbit · Scroll = zoom · Click = fly to',
       hintMobile:'1 finger = orbit · Pinch = zoom · Tap = fly to',
@@ -448,7 +457,7 @@ const I18N = {
       quizBest:(s,t,p)=>'🏆 Best: '+s+'/'+t+' ('+p+'%)', quizNoBest:'🏆 No record yet — give it a go!', quizNewRecord:'🎉 New record!',
       compareStart:'📏 Size comparison',
       compareCap:'True sizes of the planets next to each other · 🔵 5 tiny dwarf planets at the end of the row · ☀️ The Sun is about 10× bigger than Jupiter! · 👆 Drag sideways or zoom in for a closer look.',
-      shareCopied:'Link copied! 🔗',
+      shareCopied:'Link copied! 🔗', shareFailed:'Could not copy. Please copy the address at the top of the browser!', soundForNarration:'Sound is on so you can listen 🔊',
       distanceStart:'🛰️ Real distances',
       distanceCap:'1 AU is how far Earth is from the Sun · Neptune is 30 times that far, and Eris is 68 times! · 🪐 The planets are drawn bigger so you can see them. · 👆 Zoom in, then drag sideways.',
       constStart:'✨ Constellations',
@@ -560,12 +569,20 @@ const QUIZ = [
   {answer:'uranus',  cat:'planet', q:{vi:'Hành tinh nào nằm NGHIÊNG, lăn quanh Mặt Trời?', en:'Which planet is TIPPED on its side?'}},
   {answer:'neptune', cat:'planet', q:{vi:'Hành tinh nào có GIÓ thổi nhanh nhất?', en:'Which planet has the FASTEST winds?'}},
   {answer:'sun',     cat:'planet', q:{vi:'Đâu là NGÔI SAO ở giữa Hệ Mặt Trời?', en:'Which is the STAR at the center?'}},
+  {answer:'jupiter', cat:'planet', q:{vi:'Hành tinh nào có VẾT ĐỎ LỚN, một cơn bão khổng lồ?', en:'Which planet has the GREAT RED SPOT, a giant storm?'}},
+  {answer:'mercury', cat:'planet', q:{vi:'Ở hành tinh nào, một năm chỉ dài 88 NGÀY?', en:'On which planet does a year last only 88 DAYS?'}},
+  {answer:'venus', cat:'planet', q:{vi:'Hành tinh nào tự quay một vòng LÂU HƠN bay một vòng quanh Mặt Trời?', en:'Which planet takes LONGER to spin once than to go around the Sun?'}},
   // --- Kích thước & khoảng cách ---
   {answer:'jupiter', cat:'size',   q:{vi:'Hành tinh nào LỚN nhất?', en:'Which planet is the BIGGEST?'}},
   {answer:'mercury', cat:'size',   q:{vi:'Hành tinh nào NHỎ nhất?', en:'Which planet is the SMALLEST?'}},
   {answer:'saturn',  cat:'size',   q:{vi:'Hành tinh nào LỚN thứ HAI?', en:'Which planet is the SECOND biggest?'}},
   {answer:'neptune', cat:'size',   q:{vi:'Hành tinh nào XA Mặt Trời nhất?', en:'Which planet is FARTHEST from the Sun?'}},
   {answer:'sun',     cat:'size',   q:{vi:'Trong Hệ Mặt Trời, cái gì TO nhất?', en:'What is the BIGGEST thing in the solar system?'}},
+  {answer:'venus', cat:'size', q:{vi:'Hành tinh nào to GẦN BẰNG Trái Đất nhất?', en:'Which planet is CLOSEST in size to Earth?'}},
+  {answer:'earth', cat:'size', q:{vi:'Tính từ Mặt Trời ra, hành tinh nào đứng thứ BA?', en:'Which is the THIRD planet from the Sun?'}},
+  {answer:'mars', cat:'size', q:{vi:'Tính từ Mặt Trời ra, hành tinh nào đứng ngay SAU Trái Đất?', en:'Going out from the Sun, which planet comes right AFTER Earth?'}},
+  {answer:'ceres', cat:'size', q:{vi:'Trong 5 hành tinh lùn, hành tinh nào NHỎ nhất?', en:'Which of the 5 dwarf planets is the SMALLEST?'}},
+  {answer:'eris', cat:'size', q:{vi:'Trong 5 hành tinh lùn, hành tinh nào ở XA Mặt Trời nhất?', en:'Which of the 5 dwarf planets is FARTHEST from the Sun?'}},
   // --- Mặt trăng (vệ tinh) ---
   {answer:'moon',     cat:'moon', q:{vi:'Đâu là MẶT TRĂNG của Trái Đất?', en:"Which is Earth's MOON?"}},
   {answer:'ganymede', cat:'moon', q:{vi:'Mặt trăng nào TO nhất Hệ Mặt Trời?', en:'Which is the BIGGEST moon in the solar system?'}},
@@ -573,11 +590,20 @@ const QUIZ = [
   {answer:'enceladus', cat:'moon', q:{vi:'Mặt trăng nào của Sao Thổ PHUN nước và băng như đài phun nước?', en:'Which moon of Saturn SPRAYS water and ice like a fountain?'}},
   {answer:'titan',    cat:'moon', q:{vi:'Mặt trăng nào có lớp KHÔNG KHÍ dày màu cam?', en:'Which moon has thick, orange AIR?'}},
   {answer:'triton',   cat:'moon', q:{vi:'Mặt trăng nào của Sao Hải Vương bay NGƯỢC chiều?', en:"Which of Neptune's moons orbits BACKWARDS?"}},
+  {answer:'phobos', cat:'moon', q:{vi:'Mặt trăng nào của Sao Hỏa trông như CỦ KHOAI TÂY và mỗi năm lại tiến gần Sao Hỏa hơn?', en:'Which moon of Mars looks like a POTATO and gets a bit closer to Mars every year?'}},
+  {answer:'miranda', cat:'moon', q:{vi:'Mặt trăng nào có VÁCH ĐÁ cao gấp đôi đỉnh Everest?', en:'Which moon has a CLIFF twice as tall as Mount Everest?'}},
+  {answer:'charon', cat:'moon', q:{vi:'Đâu là mặt trăng TO nhất của Sao Diêm Vương?', en:'Which is the BIGGEST moon of Pluto?'}},
+  {answer:'callisto', cat:'moon', q:{vi:'Mặt trăng nào nhiều HỐ đến mức trông như quả bóng gôn?', en:'Which moon has so many CRATERS that it looks like a golf ball?'}},
   // --- Hành tinh lùn ---
   {answer:'pluto',    cat:'dwarf', q:{vi:'Hành tinh lùn nào từng được coi là hành tinh thứ 9?', en:'Which dwarf planet was once counted as the 9th planet?'}},
   {answer:'ceres',    cat:'dwarf', q:{vi:'Hành tinh lùn nào nằm trong VÀNH ĐAI tiểu hành tinh?', en:'Which dwarf planet lives in the asteroid BELT?'}},
   {answer:'eris',     cat:'dwarf', q:{vi:'Hành tinh lùn nào NẶNG nhất đã biết?', en:'Which is the most MASSIVE known dwarf planet?'}},
   {answer:'haumea',   cat:'dwarf', q:{vi:'Hành tinh lùn nào có hình QUẢ TRỨNG do quay rất nhanh?', en:'Which dwarf planet is EGG-shaped from spinning fast?'}},
+  {answer:'pluto', cat:'dwarf', q:{vi:'Hành tinh lùn nào có "TRÁI TIM" băng khổng lồ?', en:'Which dwarf planet has a giant icy "HEART"?'}},
+  {answer:'pluto', cat:'dwarf', q:{vi:'Hành tinh lùn nào có mặt trăng tên là CHARON?', en:'Which dwarf planet has a moon called CHARON?'}},
+  {answer:'ceres', cat:'dwarf', q:{vi:'Hành tinh lùn nào ở GẦN Mặt Trời nhất?', en:'Which dwarf planet is CLOSEST to the Sun?'}},
+  {answer:'haumea', cat:'dwarf', q:{vi:'Hành tinh lùn nào quay tít, chỉ 4 GIỜ là hết một vòng?', en:'Which dwarf planet spins once in only 4 HOURS?'}},
+  {answer:'eris', cat:'dwarf', q:{vi:'Nhờ tìm ra hành tinh lùn nào mà Sao Diêm Vương được đổi nhóm?', en:'Finding which dwarf planet made Pluto change groups?'}},
   {answer:'makemake', cat:'dwarf', q:{vi:'Hành tinh lùn nào được đặt tên theo thần của đảo Phục Sinh?', en:'Which dwarf planet is named after an Easter Island god?'}}
 ];
 
@@ -673,6 +699,12 @@ function boot(){
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const srLive = document.getElementById('srLive');
   function announce(msg){ if (srLive) srLive.textContent = msg; }
+  let toastTimer = null;
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('on'); announce(msg);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+  }
   const panel = document.getElementById('panel');
   const ip = document.getElementById('infoPanel');
   const menuBtn = document.getElementById('menuBtn');
@@ -704,7 +736,17 @@ function boot(){
     if (on){ bgm.play().catch(()=>{}); }
     else { bgm.pause(); try { narrAudio.pause(); } catch(e){} if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch(e){} }
   }
-  musicBtn.addEventListener('click', () => setSound(!soundOn));
+  musicBtn.addEventListener('click', () => {
+    setSound(!soundOn);
+    if (soundOn && narrate && selected) playNarration(selected.id, narrationText(selected.id));
+  });
+  // Trình duyệt chặn tự phát nhạc khi vừa mở trang: chờ lần chạm / phím đầu tiên rồi mới phát
+  const resumeMusic = e => {
+    if (e.target && e.target.closest && e.target.closest('#musicBtn')) return;
+    if (soundOn && bgm.paused) bgm.play().catch(()=>{});
+  };
+  window.addEventListener('pointerup', resumeMusic, {once:true, capture:true});
+  window.addEventListener('keydown', resumeMusic, {once:true, capture:true});
   setSound(soundOn);   // áp dụng ngay -> im lặng khi mở (mặc định)
 
   function resize(){
@@ -1124,6 +1166,10 @@ function boot(){
     document.documentElement.lang = lang;
     const u = T().ui;
     document.getElementById('uiTitle').textContent = u.title;
+    for (const id in u.aria.ids) document.getElementById(id).setAttribute('aria-label', u.aria.ids[id]);
+    document.getElementById('playBtn').setAttribute('aria-label', playing ? u.aria.pause : u.aria.play);
+    syncPhasePlayBtn(); syncSeasonPlayBtn();
+    musicBtn.setAttribute('aria-label', soundOn ? u.soundOffLabel : u.soundOnLabel);
     document.getElementById('uiSimDate').textContent = u.simDate;
     document.getElementById('simNote').textContent = u.simNote;
     document.getElementById('uiTime').textContent = u.time;
@@ -1213,9 +1259,9 @@ function boot(){
   }
   document.getElementById('shareBtn').addEventListener('click', () => {
     updateURL();
-    const done = () => announce(T().ui.shareCopied);
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(done, done);
-    else done();
+    const ok = () => toast(T().ui.shareCopied), fail = () => toast(T().ui.shareFailed);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(ok, fail);
+    else fail();
   });
 
   // ---- pointer / camera controls ----
@@ -1287,7 +1333,7 @@ function boot(){
     btn.textContent = playing ? '❚❚' : '▶';
     btn.style.fontSize = playing ? '11px' : '13px';
     btn.setAttribute('aria-pressed', playing ? 'false' : 'true');
-    btn.setAttribute('aria-label', playing ? 'Tạm dừng' : 'Chạy');
+    btn.setAttribute('aria-label', playing ? T().ui.aria.pause : T().ui.aria.play);
   });
   document.getElementById('cbOrbit').addEventListener('change', applyVisibility);
   document.getElementById('cbLabel').addEventListener('change', e => { showLabels = e.target.checked; });
@@ -1339,6 +1385,7 @@ function boot(){
   document.getElementById('cbNarrate').addEventListener('change', e => {
     narrate = e.target.checked;
     if (!narrate){ stopNarration(); return; }
+    if (!soundOn){ setSound(true); toast(T().ui.soundForNarration); }   // đang tắt tiếng thì bật lên, nếu không sẽ chẳng nghe thấy gì
     if (selected) playNarration(selected.id, narrationText(selected.id));
   });
 
@@ -1705,7 +1752,7 @@ function boot(){
   }
   function syncPhasePlayBtn(){
     phasePlayBtn.textContent = phasePlaying ? '❚❚' : '▶';
-    phasePlayBtn.setAttribute('aria-label', phasePlaying ? (lang === 'vi' ? 'Tạm dừng' : 'Pause') : (lang === 'vi' ? 'Chạy' : 'Play'));
+    phasePlayBtn.setAttribute('aria-label', phasePlaying ? T().ui.aria.pause : T().ui.aria.play);
   }
 
   function initPhaseScene(){
@@ -1722,7 +1769,7 @@ function boot(){
     pScene.add(sun);
     // Sun marker far on +X
     const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(1.5, 28, 20), new THREE.MeshBasicMaterial({color:0xffd24a}));
-    sunMesh.position.set(15, 1.1, 0); pScene.add(sunMesh);
+    sunMesh.position.set(8.6, 0, 0); pScene.add(sunMesh);   // đặt gần cho lọt khung hình, để bé thấy ánh sáng từ đâu tới
     const sunGlow = new THREE.Mesh(new THREE.SphereGeometry(2.3, 28, 20), new THREE.MeshBasicMaterial({color:0xffd877, transparent:true, opacity:0.18, blending:THREE.AdditiveBlending, depthWrite:false}));
     sunGlow.position.copy(sunMesh.position); pScene.add(sunGlow);
     // orbit guide ring
@@ -1730,10 +1777,12 @@ function boot(){
     ring.rotation.x = Math.PI/2; pScene.add(ring);
     // Earth (lit by the directional sun-light)
     pEarth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 48, 36), new THREE.MeshPhongMaterial({color:0x2a6bd6, emissive:0x081427, shininess:10}));
+    loadTex('earth.jpg', t => { pEarth.material.map = t; pEarth.material.color.set(0xffffff); pEarth.material.needsUpdate = true; });
     pScene.add(pEarth);
     pScene.add(new THREE.Mesh(new THREE.SphereGeometry(EARTH_R*1.08, 32, 24), new THREE.MeshBasicMaterial({color:0x6fa8e0, transparent:true, opacity:0.16, side:THREE.BackSide, blending:THREE.AdditiveBlending, depthWrite:false})));
     // Moon
     pMoonMat = new THREE.MeshPhongMaterial({color:0xc9ccd4, emissive:0x000000, shininess:2});
+    loadTex('moon.jpg', t => { pMoonMat.map = t; pMoonMat.needsUpdate = true; });
     pMoon = new THREE.Mesh(new THREE.SphereGeometry(MOON_R, 40, 28), pMoonMat);
     pScene.add(pMoon);
     // solar-eclipse shadow spot on Earth's sun-facing side
@@ -1759,6 +1808,7 @@ function boot(){
     }
     const rad = phaseAngle * Math.PI / 180;
     pMoon.position.set(Math.cos(rad) * PR, 0, -Math.sin(rad) * PR);
+    pMoon.rotation.y = rad + Math.PI;              // luôn quay một mặt về Trái Đất
     pEarth.rotation.y += 0.25 * dt;
     const ecl = eclipseType(phaseAngle);
     if (ecl === 'lunar'){ pMoonMat.color.setHex(0x7e2c18); pMoonMat.emissive.setHex(0x4a0f06); }
@@ -1825,7 +1875,7 @@ function boot(){
   }
   function syncSeasonPlayBtn(){
     seasonPlayBtn.textContent = seasonPlaying ? '❚❚' : '▶';
-    seasonPlayBtn.setAttribute('aria-label', seasonPlaying ? (lang === 'vi' ? 'Tạm dừng' : 'Pause') : (lang === 'vi' ? 'Chạy' : 'Play'));
+    seasonPlayBtn.setAttribute('aria-label', seasonPlaying ? T().ui.aria.pause : T().ui.aria.play);
   }
 
   function initSeasonScene(){
@@ -1835,7 +1885,7 @@ function boot(){
     sRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     sScene = new THREE.Scene();
     sCam = new THREE.PerspectiveCamera(42, 16/10, 0.1, 200);
-    sCam.position.set(0, 8.5, 12.5); sCam.lookAt(0, 0, 0);
+    sCam.position.set(0, 10.5, 16.5); sCam.lookAt(0, 0, 0.6);
     sScene.add(new THREE.AmbientLight(0x2a3550, 0.45));
     sScene.add(new THREE.PointLight(0xfff4d6, 2.2, 0, 1.4));   // Sun at centre lights the near hemisphere
     // Sun marker + glow at centre
@@ -1854,6 +1904,7 @@ function boot(){
     sEarthOrbit = new THREE.Group(); sScene.add(sEarthOrbit);
     sEarthTilt = new THREE.Group(); sEarthTilt.rotation.z = SEASON_TILT; sEarthOrbit.add(sEarthTilt);
     sEarth = new THREE.Mesh(new THREE.SphereGeometry(1.15, 48, 36), new THREE.MeshPhongMaterial({color:0x2a6bd6, emissive:0x07101f, shininess:10}));
+    loadTex('earth.jpg', t => { sEarth.material.map = t; sEarth.material.color.set(0xffffff); sEarth.material.needsUpdate = true; });
     sEarthTilt.add(sEarth);
     sEarthTilt.add(new THREE.Mesh(new THREE.SphereGeometry(1.15*1.07, 28, 22), new THREE.MeshBasicMaterial({color:0x6fa8e0, transparent:true, opacity:0.16, side:THREE.BackSide, blending:THREE.AdditiveBlending, depthWrite:false})));
     // visible rotation axis through the poles
@@ -1912,7 +1963,7 @@ function boot(){
   // ---- keyboard controls (accessibility) ----
   window.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea') return; // để slider/ô nhập hoạt động
+    if ((tag === 'input' || tag === 'textarea') && e.key !== 'Escape') return; // để slider/ô nhập hoạt động
     const k = e.key;
     if (k === 'Escape'){
       if (seasonMode) closeSeason();
@@ -1941,7 +1992,7 @@ function boot(){
     if (handled) e.preventDefault();
   });
 
-  window.__solar = {bodies, byId, camera, compareItems, distanceItems, inMode};   // chỉ để tests/runtime.py kiểm tra mô hình
+  window.__solar = {bodies, byId, camera, compareItems, distanceItems, inMode, seasonEarthHasMap: () => !!(sEarth && sEarth.material.map)};   // chỉ để tests/runtime.py kiểm tra mô hình
   applyLang();
   selectBody(byId[urlParams.get('body')] || byId.sun);
   if (isMobile) ip.style.display = 'none';
