@@ -98,7 +98,7 @@
   #compareBtn { width:100%; margin:6px 0 2px; padding:8px; font-size:12px; font-weight:bold; color:#1a1430; background:linear-gradient(90deg,#b79bf0,#d4c2ff); border:none; border-radius:8px; cursor:pointer; font-family:inherit; }
   #compareBtn:hover { filter:brightness(1.08); }
   #compareBtn.active { box-shadow:0 0 0 2px #b79bf0, 0 0 12px rgba(183,155,240,0.6); }
-  #compareCap, #distanceCap, #constCap { position:absolute; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:40; display:none; max-width:min(92vw,560px); padding:10px 16px; font-size:12.5px; line-height:1.5; color:#ece5ff; background:rgba(8,12,24,0.92); border:1px solid rgba(183,155,240,0.45); border-radius:12px; text-align:center; }
+  #compareCap, #distanceCap, #constCap { position:absolute; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:40; display:none; box-sizing:border-box; width:max-content; max-width:min(92vw,560px); padding:10px 16px; font-size:12.5px; line-height:1.5; color:#ece5ff; background:rgba(8,12,24,0.92); border:1px solid rgba(183,155,240,0.45); border-radius:12px; text-align:center; }
   #compareCap.on, #distanceCap.on, #constCap.on { display:block; }
   #distanceCap { color:#d6ecff; border-color:rgba(120,180,240,0.5); }
   #constCap { color:#e2e9ff; border-color:rgba(143,166,240,0.55); }
@@ -133,6 +133,8 @@
     #ipClose { width:40px !important; height:40px !important; }
     #tourBar { bottom:auto; top:calc(62px + env(safe-area-inset-top)); }
   }
+  .row-label { position:absolute; left:0; top:0; font-size:11px; line-height:14px; color:rgba(225,232,248,0.92); background:rgba(6,8,15,0.8); padding:0 3px; border-radius:3px; white-space:nowrap; }
+  .row-label i { position:absolute; top:100%; width:1px; background:rgba(140,160,210,0.55); }
   /* Accessibility */
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline:3px solid #ffd877; outline-offset:2px; }
@@ -378,10 +380,10 @@ const I18N = {
       topicAll:'Tất cả', topicPlanet:'Hành tinh', topicMoon:'Mặt trăng', topicSize:'Kích thước', topicDwarf:'Hành tinh lùn',
       quizBest:(s,t,p)=>'🏆 Kỷ lục: '+s+'/'+t+' ('+p+'%)', quizNoBest:'🏆 Chưa có kỷ lục — chơi thử nào!', quizNewRecord:'🎉 Kỷ lục mới!',
       compareStart:'📏 So sánh kích thước',
-      compareCap:'Kích thước thật của các hành tinh so với nhau · 🔵 5 hành tinh lùn bé xíu ở cuối hàng · ☀️ Mặt Trời còn to hơn Sao Mộc khoảng 10 lần nữa!',
+      compareCap:'Kích thước thật của các hành tinh so với nhau · 🔵 5 hành tinh lùn bé xíu ở cuối hàng · ☀️ Mặt Trời còn to hơn Sao Mộc khoảng 10 lần nữa! · 👆 Kéo sang hai bên hoặc phóng to để xem kỹ.',
       shareCopied:'Đã chép liên kết! 🔗',
       distanceStart:'🛰️ Khoảng cách thật',
-      distanceCap:'1 AU là quãng đường từ Mặt Trời đến Trái Đất · Sao Hải Vương xa gấp 30 lần như thế, còn Eris xa gấp 68 lần! · 🪐 Các hành tinh được vẽ to lên cho dễ nhìn.',
+      distanceCap:'1 AU là quãng đường từ Mặt Trời đến Trái Đất · Sao Hải Vương xa gấp 30 lần như thế, còn Eris xa gấp 68 lần! · 🪐 Các hành tinh được vẽ to lên cho dễ nhìn. · 👆 Phóng to rồi kéo sang hai bên để xem kỹ.',
       constStart:'✨ Chòm sao',
       constCap:'Ngày xưa, người ta nối các ngôi sao lại thành hình người và con vật. Em thử xoay hoặc phóng to xem có nhận ra hình nào không nhé!',
       distAU:au=>au.toString().replace('.', ',')+' AU',
@@ -445,10 +447,10 @@ const I18N = {
       topicAll:'All', topicPlanet:'Planets', topicMoon:'Moons', topicSize:'Sizes', topicDwarf:'Dwarf planets',
       quizBest:(s,t,p)=>'🏆 Best: '+s+'/'+t+' ('+p+'%)', quizNoBest:'🏆 No record yet — give it a go!', quizNewRecord:'🎉 New record!',
       compareStart:'📏 Size comparison',
-      compareCap:'True sizes of the planets next to each other · 🔵 5 tiny dwarf planets at the end of the row · ☀️ The Sun is about 10× bigger than Jupiter!',
+      compareCap:'True sizes of the planets next to each other · 🔵 5 tiny dwarf planets at the end of the row · ☀️ The Sun is about 10× bigger than Jupiter! · 👆 Drag sideways or zoom in for a closer look.',
       shareCopied:'Link copied! 🔗',
       distanceStart:'🛰️ Real distances',
-      distanceCap:'1 AU is how far Earth is from the Sun · Neptune is 30 times that far, and Eris is 68 times! · 🪐 The planets are drawn bigger so you can see them.',
+      distanceCap:'1 AU is how far Earth is from the Sun · Neptune is 30 times that far, and Eris is 68 times! · 🪐 The planets are drawn bigger so you can see them. · 👆 Zoom in, then drag sideways.',
       constStart:'✨ Constellations',
       constCap:'Long ago, people joined the stars into pictures of people and animals. Turn or zoom in: can you spot any of them?',
       distAU:au=>au+' AU',
@@ -711,11 +713,15 @@ function boot(){
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     camera.aspect = w/h; camera.updateProjectionMatrix();
   }
-  window.addEventListener('resize', () => { applyLayout(); resize(); });
+  window.addEventListener('resize', () => { applyLayout(); resize(); if (rowMode()) fitRow(rowSpan[0], rowSpan[1]); });
 
   // ---- lights & stars ----
   scene.add(new THREE.AmbientLight(0x46506c, 0.9));
-  scene.add(new THREE.PointLight(0xfff2cc, 1.6, 0, 2));
+  const sunLight = new THREE.PointLight(0xfff2cc, 1.6, 0, 2);
+  scene.add(sunLight);
+  // đèn chiếu từ phía người xem, chỉ bật khi So sánh / Khoảng cách (nếu không thì mặt trước bị tối)
+  const rowLight = new THREE.DirectionalLight(0xffffff, 0);
+  rowLight.position.set(-0.5, 0.5, 1); scene.add(rowLight);
 
   const starGeo = new THREE.BufferGeometry();
   const starPos = [];
@@ -863,16 +869,22 @@ function boot(){
     ceres:470, pluto:1188, haumea:780, makemake:715, eris:1163};
   const compareOrder = ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','ceres','pluto','haumea','makemake','eris'];
   const CMP_F = 5 / TRUE_R.jupiter; // Jupiter -> 5 units
+  function makeRowLabel(){
+    const el = document.createElement('div'); el.className = 'row-label';
+    el.appendChild(document.createElement('span')); el.appendChild(document.createElement('i'));
+    el.style.display = 'none'; labelLayer.appendChild(el); return el;
+  }
   const compareGroup = new THREE.Group();
   compareGroup.visible = false;
   const compareItems = [];
   const cmpRadii = compareOrder.map(id => Math.max(0.12, TRUE_R[id] * CMP_F));
   const cmpGap = 1.4;
-  let compareWidth = cmpRadii.reduce((s,r) => s + 2*r, 0) + cmpGap * (compareOrder.length - 1);
+  const cmpHalf = compareOrder.map((id, i) => cmpRadii[i] * (id === 'saturn' ? 2.12 : 1));   // chừa chỗ cho vành Sao Thổ
+  let compareWidth = cmpHalf.reduce((s,r) => s + 2*r, 0) + cmpGap * (compareOrder.length - 1);
   let cmpX = -compareWidth / 2;
   compareOrder.forEach((id, i) => {
     const r = cmpRadii[i];
-    cmpX += r;
+    cmpX += cmpHalf[i];
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 26), byId[id].mesh.material);
     mesh.position.set(cmpX, 0, 0);
     mesh.rotation.order = 'ZYX'; mesh.rotation.z = byId[id].mesh.rotation.z;
@@ -885,11 +897,9 @@ function boot(){
       ring.rotation.x = Math.PI/2;
       mesh.add(ring);
     }
-    const lbl = document.createElement('div');
-    lbl.style.cssText = 'position:absolute;font-size:11px;color:rgba(225,232,248,0.85);transform:translate(-50%,-100%);white-space:nowrap;';
-    labelLayer.appendChild(lbl);
+    const lbl = makeRowLabel();
     compareItems.push({id, mesh, label:lbl, r});
-    cmpX += r + cmpGap;
+    cmpX += cmpHalf[i] + cmpGap;
   });
   scene.add(compareGroup);
 
@@ -900,7 +910,6 @@ function boot(){
   const distanceOrder = ['mercury','venus','earth','mars','ceres','jupiter','saturn','uranus','neptune','pluto','haumea','makemake','eris'];
   const DIST_F = 4;                       // 4 units / AU  -> Eris ở x=272
   const distEndX = AU.eris * DIST_F;
-  const distCenterX = distEndX / 2;
   const distanceGroup = new THREE.Group();
   distanceGroup.visible = false;
   const distanceItems = [];
@@ -909,17 +918,15 @@ function boot(){
     new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(distEndX,0,0)]),
     new THREE.LineBasicMaterial({color:0x39466e, transparent:true, opacity:0.6})));
   // Mặt Trời ở gốc
-  const distSun = new THREE.Mesh(new THREE.SphereGeometry(2.6, 32, 24), byId.sun.mesh.material);
+  const distSun = new THREE.Mesh(new THREE.SphereGeometry(1.0, 32, 24), byId.sun.mesh.material);
   distanceGroup.add(distSun);
-  distanceItems.push({id:'sun', mesh:distSun, au:0, label:null});
+  distanceItems.push({id:'sun', mesh:distSun, au:0, label:makeRowLabel(), r:1.0});
   for (const id of distanceOrder){
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1.1, 28, 20), byId[id].mesh.material);
+    const r = {mercury:0.35, venus:0.45, earth:0.5, mars:0.45, ceres:0.4}[id] || 1.1;   // nhóm trong rất sát nhau: vẽ nhỏ để không chạm nhau
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), byId[id].mesh.material);
     mesh.position.set(AU[id]*DIST_F, 0, 0);
     distanceGroup.add(mesh);
-    const lbl = document.createElement('div');
-    lbl.style.cssText = 'position:absolute;font-size:11px;color:rgba(225,232,248,0.9);transform:translate(-50%,-100%);white-space:nowrap;';
-    labelLayer.appendChild(lbl);
-    distanceItems.push({id, mesh, au:AU[id], label:lbl});
+    distanceItems.push({id, mesh, au:AU[id], label:makeRowLabel(), r});
   }
   scene.add(distanceGroup);
 
@@ -1011,6 +1018,52 @@ function boot(){
   scene.add(selRing);
 
   let selected = null, camDist = 32, camTheta = 0.8, camPhi = 1.15, targetDist = 32;
+  // ---- khung nhìn "hàng ngang" cho So sánh & Khoảng cách: kéo = trượt dọc hàng, có giới hạn phóng ----
+  let rowX = 0, rowMax = 600, rowSpan = [0, 0];
+  const rowMode = () => compareMode || distanceMode;
+  const inMode = () => rowMode() || constMode;
+  const FOV_K = 2 * Math.tan(25 * Math.PI / 180);
+  const panelW = () => isMobile ? 0 : 172;
+  const pxPerUnit = d => wrap.clientHeight / (FOV_K * d);
+  function fitRow(x0, x1){
+    const free = wrap.clientWidth - panelW(), p = free * 0.92 / (x1 - x0);
+    rowSpan = [x0, x1];
+    targetDist = wrap.clientHeight / (FOV_K * p); rowMax = targetDist * 1.15;
+    rowX = (x0 + x1) / 2 - panelW() / 2 / p;      // canh giữa phần màn hình không bị thanh bên che
+    camTheta = Math.PI/2; camPhi = Math.PI/2 - 0.04;
+  }
+  function panRow(dx){ rowX = Math.min(rowSpan[1], Math.max(rowSpan[0] - panelW() / 2 / pxPerUnit(camDist), rowX + dx)); }
+  function zoomTo(d){
+    targetDist = rowMode() ? Math.min(rowMax, Math.max(8, d)) : Math.min(600, Math.max((selected ? selected.r : 9) * 2.5, d));
+  }
+  function applyVisibility(){                      // quỹ đạo & vành tiểu hành tinh chỉ hiện ở cảnh chính
+    const ob = document.getElementById('cbOrbit').checked && !inMode();
+    for (const b of bodies) if (b.orbitLine) b.orbitLine.visible = ob;
+    beltGroup.visible = document.getElementById('cbBelt').checked && !inMode();
+  }
+  // Xếp nhãn không đè nhau: từ phải sang trái, nhãn nào vướng thì nhích lên và kéo một vạch chỉ xuống thiên thể
+  function layoutRow(items){
+    const w = wrap.clientWidth, left = panelW(), p = pxPerUnit(camDist), placed = [], v = new THREE.Vector3();
+    const pts = items.map(c => { c.mesh.getWorldPosition(v); v.project(camera); return {c, x:(v.x+1)/2*w, y:(-v.y+1)/2*wrap.clientHeight, r:Math.max(2, c.r*p)}; });
+    const discs = pts.map(q => [q.x-q.r, q.y-q.r, q.x+q.r, q.y+q.r]);
+    const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    for (const q of pts.reverse()){
+      const el = q.c.label;
+      if (!showLabels || q.x < left || q.x > w){ el.style.display = 'none'; continue; }
+      el.style.display = '';
+      const lw = el.offsetWidth, sx = Math.max(left + 4, Math.min(w - lw - 4, 2*q.r > lw ? q.x - lw/2 : q.x));
+      const base = q.y - q.r - 4;
+      let y = base - 14;
+      const box = () => [sx - 2, y - 1, sx + lw + 2, y + 15];
+      for (const b of placed) if (b[0] < sx + lw + 2 && sx - 2 < b[2]) y = Math.min(y, b[1] - 16);   // luôn nằm trên các nhãn bên phải nó -> xếp bậc thang
+      while (y > 60 && discs.some(b => hit(box(), b))) y -= 4;
+      placed.push(box());
+      el.style.transform = 'translate(' + sx + 'px,' + y + 'px)';
+      el.lastChild.style.left = Math.max(0, Math.min(lw - 1, q.x - sx)) + 'px';
+      el.lastChild.style.height = Math.max(0, base - y - 14) + 'px';
+    }
+  }
+
   let days = 0, playing = true, speed = 10, showLabels = true;
   const startDate = new Date();
 
@@ -1023,6 +1076,14 @@ function boot(){
   }
 
   function selectBody(b){
+    if (b !== selected){
+      if (b.parent){
+        const n = new THREE.Vector3(0,1,0).applyQuaternion(b.parent.moonPlane.getWorldQuaternion(new THREE.Quaternion()));
+        if (n.y < 0) n.negate();
+        const phi = Math.acos(n.y);
+        if (phi < 0.4) camPhi = 0.6; else { camPhi = phi; camTheta = Math.atan2(n.z, n.x); }
+      } else if (selected && selected.parent){ camTheta = 0.8; camPhi = 1.15; }
+    }
     if (selected){ selected.row.classList.remove('sel'); selected.row.removeAttribute('aria-current'); }
     selected = b;
     b.row.classList.add('sel');
@@ -1089,15 +1150,15 @@ function boot(){
     document.querySelector('#topicChips .chip[data-topic="dwarf"]').textContent = u.topicDwarf;
     document.querySelector('#modeChips .chip[data-timed="0"]').textContent = u.modeNormal;
     document.querySelector('#modeChips .chip[data-timed="1"]').textContent = u.modeTimed;
-    if (quizActive) showQuestion();
+    if (quizActive) renderQuestion();          // chỉ dịch câu hỏi, không đặt lại đồng hồ
     if (document.getElementById('quizSetup').classList.contains('on')) document.getElementById('quizBestLine').textContent = bestLineText();
     if (document.getElementById('quizResult').classList.contains('on')) document.getElementById('quizResultTxt').textContent = u.quizResult(score, quizSet.length);
     document.getElementById('compareBtn').textContent = u.compareStart;
     document.getElementById('compareCap').textContent = u.compareCap;
-    for (const c of compareItems) c.label.textContent = T().bodies[c.id].name;
+    for (const c of compareItems) c.label.firstChild.textContent = T().bodies[c.id].name;
     document.getElementById('distanceBtn').textContent = u.distanceStart;
     document.getElementById('distanceCap').textContent = u.distanceCap;
-    for (const c of distanceItems) if (c.label) c.label.textContent = T().bodies[c.id].name + ' · ' + u.distAU(c.au);
+    for (const c of distanceItems) c.label.firstChild.textContent = T().bodies[c.id].name + (c.au ? ' · ' + u.distAU(c.au) : '');
     document.getElementById('constBtn').textContent = u.constStart;
     document.getElementById('constCap').textContent = u.constCap;
     for (const ci of constItems) ci.label.textContent = ci.names[lang];
@@ -1174,12 +1235,13 @@ function boot(){
     pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
     moved += Math.abs(dx) + Math.abs(dy);
     if (pointers.size === 1){
+      if (rowMode()) { panRow(-dx / pxPerUnit(camDist)); return; }
       camTheta -= dx * 0.006;
       camPhi = Math.min(Math.PI - 0.15, Math.max(0.15, camPhi - dy * 0.006));
     } else if (pointers.size === 2){
       const [a,b] = [...pointers.values()];
       const d = Math.hypot(a.x-b.x, a.y-b.y);
-      if (pinchDist > 0) targetDist = Math.min(600, Math.max((selected?selected.r:9)*2.5, targetDist * pinchDist / d));
+      if (pinchDist > 0) zoomTo(targetDist * pinchDist / d);
       pinchDist = d;
     }
   });
@@ -1188,8 +1250,18 @@ function boot(){
     pointers.delete(e.pointerId);
     pinchDist = 0;
     if (pointers.size === 0) canvas.style.cursor = 'grab';
-    if (wasSingle && moved < 8 && !compareMode){
+    if (wasSingle && moved < 8 && !constMode){
       const rect = canvas.getBoundingClientRect();
+      if (rowMode()){                              // bấm gần thiên thể nào trong hàng thì bay tới thiên thể đó
+        const p = pxPerUnit(camDist), v = new THREE.Vector3(); let best = null, bestD = Infinity;
+        for (const c of (compareMode ? compareItems : distanceItems)){
+          c.mesh.getWorldPosition(v); v.project(camera);
+          const d = Math.hypot((v.x+1)/2*rect.width - (e.clientX-rect.left), (-v.y+1)/2*rect.height - (e.clientY-rect.top)) - c.r*p;
+          if (d < bestD){ bestD = d; best = c; }
+        }
+        if (best && bestD < 14) pickBody(byId[best.id]);
+        return;
+      }
       const m = new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1, -((e.clientY-rect.top)/rect.height)*2+1);
       const ray = new THREE.Raycaster();
       ray.setFromCamera(m, camera);
@@ -1201,7 +1273,7 @@ function boot(){
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    targetDist = Math.min(600, Math.max((selected?selected.r:9)*2.5, targetDist * (e.deltaY > 0 ? 1.12 : 0.89)));
+    zoomTo(targetDist * (e.deltaY > 0 ? 1.12 : 0.89));
   }, {passive:false});
 
   // ---- UI controls ----
@@ -1217,9 +1289,9 @@ function boot(){
     btn.setAttribute('aria-pressed', playing ? 'false' : 'true');
     btn.setAttribute('aria-label', playing ? 'Tạm dừng' : 'Chạy');
   });
-  document.getElementById('cbOrbit').addEventListener('change', e => { for (const b of bodies) if (b.orbitLine) b.orbitLine.visible = e.target.checked; });
+  document.getElementById('cbOrbit').addEventListener('change', applyVisibility);
   document.getElementById('cbLabel').addEventListener('change', e => { showLabels = e.target.checked; });
-  document.getElementById('cbBelt').addEventListener('change', e => { beltGroup.visible = e.target.checked; });
+  document.getElementById('cbBelt').addEventListener('change', applyVisibility);
 
   // ---- Guided tour + narration ----
   let narrate = false, touring = false, tourPaused = false, tourIdx = 0, tourTimer = null;
@@ -1239,7 +1311,8 @@ function boot(){
   }
 
   function narrationEnd(){ if (touring && !tourPaused) scheduleNext(800); }
-  function stopNarration(){ try { narrAudio.pause(); } catch(e){} if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch(e){} }
+  let narrSeq = 0;                             // lượt đọc hiện tại; lượt cũ bị ngắt thì không được đọc bù
+  function stopNarration(){ narrSeq++; try { narrAudio.pause(); } catch(e){} if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch(e){} }
   function speakWeb(text){
     if (!('speechSynthesis' in window)){ narrationEnd(); return; }
     try {
@@ -1257,8 +1330,8 @@ function boot(){
     stopNarration();
     narrAudio.onended = narrationEnd;
     narrAudio.src = 'assets/narration/' + lang + '/' + id + '.mp3';
-    const p = narrAudio.play();
-    if (p && p.catch) p.catch(() => speakWeb(text));
+    const p = narrAudio.play(), seq = narrSeq;
+    if (p && p.catch) p.catch(e => { if (seq === narrSeq && e.name !== 'AbortError') speakWeb(text); });
     return true;
   }
   function narrationText(id){ return T().bodies[id].name + '. ' + ((FUN[lang] && FUN[lang][id]) || ''); }
@@ -1370,10 +1443,14 @@ function boot(){
       if (quizTimeLeft <= 0){ clearQuizTimer(); resolveAnswer(null); }
     }, 1000);
   }
-  function showQuestion(){
+  let quizNext = null;                        // hẹn giờ sang câu kế; phải huỷ khi thoát
+  function renderQuestion(){
     document.getElementById('quizQ').textContent = quizSet[quizIdx].q[lang];
-    document.getElementById('quizFb').textContent = '';
     updateQuizMeta();
+  }
+  function showQuestion(){
+    document.getElementById('quizFb').textContent = '';
+    renderQuestion();
     announce(quizSet[quizIdx].q[lang]);
     startQuizTimer();
   }
@@ -1419,7 +1496,8 @@ function boot(){
     if (correct){ score++; confetti(); blip(true); }
     else { blip(false); selectBody(byId[quizSet[quizIdx].answer]); }
     updateQuizMeta();
-    setTimeout(() => {
+    clearTimeout(quizNext);
+    quizNext = setTimeout(() => {
       quizIdx++; quizLock = false;
       if (quizIdx >= quizSet.length) endQuiz(); else showQuestion();
     }, correct ? 1400 : 2000);
@@ -1440,13 +1518,15 @@ function boot(){
     if (total && score === total) confetti();
   }
   function closeQuiz(){
-    quizActive = false; quizLock = false; clearQuizTimer();
+    quizActive = false; quizLock = false; clearQuizTimer(); clearTimeout(quizNext);
     document.getElementById('quizTimer').style.display = 'none';
     quizBar.classList.remove('on');
     document.getElementById('quizResult').classList.remove('on');
     document.getElementById('quizSetup').classList.remove('on');
   }
-  function pickBody(b){ selectBody(b); if (quizActive && !quizLock) quizAnswer(b.id); }
+  function pickBody(b){
+    setCompare(false); setDistance(false); setConst(false);   // chọn thiên thể = quay lại cảnh chính rồi bay tới
+    selectBody(b); if (quizActive && !quizLock) quizAnswer(b.id); }
 
   document.getElementById('quizStartBtn').addEventListener('click', openQuizSetup);
   document.getElementById('quizExit').addEventListener('click', closeQuiz);
@@ -1471,7 +1551,7 @@ function boot(){
       for (const b of bodies){ b.mesh.visible = false; if (b.orbitLine) b.orbitLine.visible = false; }
       beltGroup.visible = false;
       compareGroup.visible = true;
-      camTheta = Math.PI/2; camPhi = Math.PI/2 - 0.12; targetDist = compareWidth * 0.62 + 6;
+      fitRow(-compareWidth/2, compareWidth/2);
       compareBtn.classList.add('active');
       compareBtn.setAttribute('aria-pressed', 'true');
       compareCap.classList.add('on');
@@ -1507,7 +1587,7 @@ function boot(){
       for (const b of bodies){ b.mesh.visible = false; if (b.orbitLine) b.orbitLine.visible = false; }
       beltGroup.visible = false;
       distanceGroup.visible = true;
-      camTheta = Math.PI/2; camPhi = Math.PI/2 - 0.18; targetDist = distEndX * 0.62 + 10;
+      fitRow(-1.5, distEndX + 1.5);
       distanceBtn.classList.add('active');
       distanceBtn.setAttribute('aria-pressed', 'true');
       distanceCap.classList.add('on');
@@ -1587,9 +1667,7 @@ function boot(){
     }
   }
   function openWeight(){
-    stopTour(); closePhase(); closeConst(); closeSeason();
-    document.getElementById('quizSetup').classList.remove('on');
-    document.getElementById('quizResult').classList.remove('on');
+    stopTour(); closeQuiz(); closePhase(); closeConst(); closeSeason();
     renderWeights();
     weightPanel.classList.add('on');
     if (isMobile) panel.classList.remove('open');
@@ -1849,18 +1927,21 @@ function boot(){
       return;
     }
     let handled = true;
-    const minD = (selected ? selected.r : 9) * 2.5;
-    if (k === 'ArrowLeft') camTheta -= 0.12;
+    const step = 60 / pxPerUnit(camDist);
+    if (rowMode() && k === 'ArrowLeft') panRow(-step);
+    else if (rowMode() && k === 'ArrowRight') panRow(step);
+    else if (rowMode() && (k === 'ArrowUp' || k === 'ArrowDown')) { /* giữ nguyên góc nhìn thẳng */ }
+    else if (k === 'ArrowLeft') camTheta -= 0.12;
     else if (k === 'ArrowRight') camTheta += 0.12;
     else if (k === 'ArrowUp') camPhi = Math.max(0.15, camPhi - 0.1);
     else if (k === 'ArrowDown') camPhi = Math.min(Math.PI - 0.15, camPhi + 0.1);
-    else if (k === '+' || k === '=') targetDist = Math.max(minD, targetDist * 0.88);
-    else if (k === '-' || k === '_') targetDist = Math.min(600, targetDist * 1.14);
+    else if (k === '+' || k === '=') zoomTo(targetDist * 0.88);
+    else if (k === '-' || k === '_') zoomTo(targetDist * 1.14);
     else handled = false;
     if (handled) e.preventDefault();
   });
 
-  window.__solar = {bodies, byId};   // chỉ để tests/runtime.py kiểm tra mô hình
+  window.__solar = {bodies, byId, camera, compareItems, distanceItems, inMode};   // chỉ để tests/runtime.py kiểm tra mô hình
   applyLang();
   selectBody(byId[urlParams.get('body')] || byId.sun);
   if (isMobile) ip.style.display = 'none';
@@ -1879,7 +1960,9 @@ function boot(){
     if (playing){
       days += speed*dt;
       for (const b of bodies) if (b.period){
-        b.angle += (b.retro ? -1 : 1)*(2*Math.PI/b.period)*speed*dt;
+        let w = 2*Math.PI/b.period*speed;            // rad/giây
+        if (b.parent && b.id !== 'moon') w = 1.5*w/(1.5 + w);   // vệ tinh quá nhanh (Phobos ~30 vòng/giây) thì hãm lại cho nhìn được, vẫn giữ thứ tự nhanh chậm
+        b.angle += (b.retro ? -1 : 1)*w*dt;
         placeBody(b);
       }
       beltGroup.rotation.y += (2*Math.PI/1800)*speed*dt;
@@ -1894,8 +1977,9 @@ function boot(){
 
     if (touring && !tourPaused && !reduceMotion) camTheta -= 0.07*dt;
     camDist += (targetDist - camDist) * Math.min(1, dt*4);
-    if (compareMode || constMode) tmp.set(0,0,0);
-    else if (distanceMode) tmp.set(distCenterX, 0, 0);
+    sunLight.intensity = rowMode() ? 0 : 1.6; rowLight.intensity = rowMode() ? 1.0 : 0;
+    if (rowMode()) tmp.set(rowX, 0, 0);
+    else if (constMode) tmp.set(0,0,0);
     else selected.mesh.getWorldPosition(tmp);
     camera.position.set(
       tmp.x + camDist*Math.sin(camPhi)*Math.cos(camTheta),
@@ -1930,10 +2014,10 @@ function boot(){
       for (const ci of constItems){ if (showLabels) projAt(ci.center, ci.label); else ci.label.style.display = 'none'; }
     } else if (compareMode){
       for (const c of distanceItems) if (c.label) c.label.style.display = 'none';
-      for (const c of compareItems){ if (showLabels) projLabel(c.mesh, c.label); else c.label.style.display = 'none'; }
+      layoutRow(compareItems);
     } else if (distanceMode){
       for (const c of compareItems) c.label.style.display = 'none';
-      for (const c of distanceItems){ if (!c.label) continue; if (showLabels) projLabel(c.mesh, c.label); else c.label.style.display = 'none'; }
+      layoutRow(distanceItems);
     } else {
       for (const c of compareItems) c.label.style.display = 'none';
       for (const c of distanceItems) if (c.label) c.label.style.display = 'none';

@@ -335,6 +335,75 @@ def main():
               page3.eval_on_selector("#infoPanel", "e=>getComputedStyle(e).display") == "none")
         page3.close()
 
+        # So sánh / Khoảng cách: mọi thiên thể nằm trong phần màn hình trống, nhãn không đè nhau
+        ROW = """arr => { const left = innerWidth > 700 ? 172 : 0, v = new THREE.Vector3();
+            const items = __solar[arr], out = items.filter(c => { c.mesh.getWorldPosition(v); v.project(__solar.camera);
+                const x = (v.x+1)/2*innerWidth; return x < left || x > innerWidth; }).map(c => c.id);
+            const L = items.map(c => [c.id, c.label.getBoundingClientRect()]), clash = [];
+            for (let i=0;i<L.length;i++) for (let j=i+1;j<L.length;j++){ const a = L[i][1], b = L[j][1];
+                if (a.left < b.right-1 && b.left < a.right-1 && a.top < b.bottom-1 && b.top < a.bottom-1) clash.push(L[i][0]+'/'+L[j][0]); }
+            return {out, clash, blank: L.filter(l => !l[1].width).map(l => l[0])}; }"""
+        for w, h in ((1024, 768), (375, 812)):
+            for view, arr in (("distance", "distanceItems"), ("compare", "compareItems")):
+                pr = browser.new_page(viewport={"width": w, "height": h})
+                pr.on("pageerror", lambda e: errors.append("row: " + str(e)))
+                pr.goto(f"http://127.0.0.1:{port}/index.html?lang=vi&view={view}", wait_until="load", timeout=30000)
+                pr.wait_for_timeout(1000)
+                for _ in range(20):                      # đợi camera bay tới nơi
+                    res = pr.evaluate(ROW, arr)
+                    if not res["out"]: break
+                    pr.wait_for_timeout(400)
+                pr.wait_for_timeout(600); res = pr.evaluate(ROW, arr)
+                check(f"{view}: every body visible, labels readable ({w}x{h})", not any(res.values()), str(res))
+                if view == "distance" and w == 1024:
+                    pr.evaluate("document.getElementById('cbOrbit').click(); document.getElementById('cbOrbit').click()")
+                    check("distance: orbit toggle doesn't leak orbit lines", pr.evaluate("() => !__solar.bodies.some(b => b.orbitLine && b.orbitLine.visible)"))
+                    x, y = pr.evaluate("""() => { const v = new THREE.Vector3(); __solar.distanceItems.find(c => c.id === 'neptune').mesh.getWorldPosition(v);
+                        v.project(__solar.camera); return [(v.x+1)/2*innerWidth, (-v.y+1)/2*innerHeight]; }""")
+                    pr.mouse.click(x, y); pr.wait_for_timeout(300)
+                    check("distance: tapping a planet flies to it", pr.text_content("#ipName") == "Sao Hải Vương" and not pr.evaluate("__solar.inMode()"))
+                    pr.click("#constBtn"); pr.wait_for_timeout(1500)
+                    pr.mouse.click(598, 384); pr.wait_for_timeout(200)
+                    check("constellations: tapping the sky opens nothing", pr.eval_on_selector("#infoPanel", "e=>getComputedStyle(e).display") == "none")
+                pr.close()
+
+        # Đố vui, đọc lời kể, bám theo vệ tinh
+        pq = browser.new_page(viewport={"width": 1280, "height": 720})
+        pq.on("pageerror", lambda e: errors.append("quiz: " + str(e)))
+        pq.add_init_script("window.__spoken=[]; if (window.speechSynthesis) speechSynthesis.speak = u => __spoken.push(u.text);")
+        pq.goto(f"http://127.0.0.1:{port}/index.html?lang=vi", wait_until="load", timeout=30000); pq.wait_for_timeout(1200)
+        pq.evaluate("""() => { quizStartBtn.click(); document.querySelector('[data-topic=dwarf]').click(); quizBegin.click(); }""")
+        for i in range(5):
+            pq.evaluate("""() => { const q = QUIZ.find(q => q.q.vi === quizQ.textContent); __solar.byId[q.answer].row.click(); }""")
+            if i < 4: pq.wait_for_function("i => quizMeta.textContent.startsWith('Câu ' + (i+2))", arg=i, timeout=8000)
+        pq.evaluate("quizExit.click()"); pq.wait_for_timeout(2300)
+        check("quiz: leaving after the last answer shows no result popup", "on" not in (pq.get_attribute("#quizResult", "class") or ""))
+        secs = "() => parseInt(quizTimer.textContent.replace(/[^0-9]/g, ''))"
+        pq.evaluate("""() => { quizStartBtn.click(); document.querySelector('[data-timed="1"]').click(); quizBegin.click(); }""")
+        pq.wait_for_function("() => parseInt(quizTimer.textContent.replace(/[^0-9]/g, '')) <= 9", timeout=15000)
+        pq.evaluate("langBtn.click()")
+        check("quiz: switching language keeps the countdown", pq.evaluate(secs) <= 9, pq.text_content("#quizTimer"))
+        pq.evaluate("langBtn.click(); weightBtn.click()"); pq.wait_for_timeout(200)
+        check("quiz: opening the weight panel ends the quiz", "on" not in (pq.get_attribute("#quizBar", "class") or ""))
+        pq.evaluate("weightClose.click(); musicBtn.click(); cbNarrate.click()"); pq.wait_for_timeout(400)
+        pq.evaluate("() => { for (const i of ['mercury','venus','earth']) __solar.byId[i].row.click(); }"); pq.wait_for_timeout(1200)
+        check("narration: fast clicks don't read out old planets", pq.evaluate("__spoken.length") == 0, str(pq.evaluate("__spoken")))
+        pq.evaluate("musicBtn.click()")
+        hidden = pq.evaluate("""async () => {
+            const V = THREE.Vector3, bad = []; const wait = ms => new Promise(r => setTimeout(r, ms));
+            for (const b of __solar.bodies.filter(b => b.parent)){
+                b.row.click(); await wait(250);
+                for (let k = 0; k < 6; k++){
+                    const m = b.mesh.getWorldPosition(new V()), p = b.parent.mesh.getWorldPosition(new V()), c = __solar.camera.position;
+                    const d = m.clone().sub(c), L = d.length(); d.normalize(); const t = p.clone().sub(c).dot(d);
+                    const off = p.clone().sub(c).sub(d.clone().multiplyScalar(t)).length();
+                    if (k && t > 0 && t < L && off < b.parent.r) { bad.push(b.id); break; }
+                    await wait(120);
+                } }
+            return bad; }""")
+        check("moons are never hidden behind their planet when followed", not hidden, str(hidden))
+        pq.close()
+
         # Phone: info panel is a bottom sheet, opened by picking a body
         page4 = browser.new_page(viewport={"width": 375, "height": 812})
         page4.on("pageerror", lambda e: errors.append("page4: " + str(e)))
