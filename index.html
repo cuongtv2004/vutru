@@ -39,7 +39,7 @@
     #langBtn { right:58px; }
     #panel { width:190px; transform:translateX(-105%); }
     #panel.open { transform:none; }
-    #infoPanel { width:76%; max-width:250px; display:none; }
+    #infoPanel { width:76%; max-width:250px; }  /* ẩn/hiện do JS điều khiển — đừng đặt display:none ở đây */
   }
   /* Loading overlay */
   #loader { position:absolute; inset:0; z-index:50; background:#06080f; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity 0.6s; }
@@ -126,6 +126,13 @@
   #phaseControls input[type=range], #seasonControls input[type=range] { flex:1; }
   #phasePlay, #seasonPlay { width:36px; height:30px; padding:0; font-size:12px; line-height:1; color:#dfe6f5; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.3); border-radius:6px; cursor:pointer; font-family:inherit; flex:none; }
   #phaseCaption, #seasonCaption { font-size:12px; color:#9aa6c2; line-height:1.55; margin:8px 2px 14px; }
+  /* Điện thoại dọc: bảng thông tin là tấm trượt dưới đáy để vẫn thấy hành tinh; thanh tour dời lên trên */
+  @media (max-width: 700px) and (orientation: portrait) {
+    #infoPanel { top:auto; left:0; width:auto; max-width:none; max-height:38%; padding:10px 16px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid rgba(255,255,255,0.25); border-radius:16px 16px 0 0; }
+    #ipImg { height:56px !important; }
+    #ipClose { width:40px !important; height:40px !important; }
+    #tourBar { bottom:auto; top:calc(62px + env(safe-area-inset-top)); }
+  }
   /* Accessibility */
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline:3px solid #ffd877; outline-offset:2px; }
@@ -979,7 +986,8 @@ function boot(){
       r.children[0].textContent = k; r.children[1].textContent = v;
       st.appendChild(r);
     }
-    ip.style.display = '';
+    // Điện thoại: không bật bảng khi đang đố vui / ở chế độ có chú thích dưới đáy (sẽ che màn hình)
+    ip.style.display = (isMobile && (quizActive || compareMode || distanceMode || constMode)) ? 'none' : '';
     if (isMobile) panel.classList.remove('open');
     if (typeof updateURL === 'function') updateURL();
   }
@@ -1049,7 +1057,11 @@ function boot(){
     document.title = (lang === 'vi') ? 'Hệ Mặt Trời 3D — Khám phá vũ trụ' : '3D Solar System — Explore the universe';
     for (const b of bodies){ b.row.querySelector('.rowname').textContent = T().bodies[b.id].name; b.label.textContent = T().bodies[b.id].name; }
     applyLayout();
-    if (selected) selectBody(selected);
+    if (selected){
+      const shown = ip.style.display;   // đổi ngôn ngữ không tự mở lại bảng đang đóng
+      selectBody(selected);
+      ip.style.display = shown;
+    }
   }
   document.getElementById('langBtn').addEventListener('click', () => {
     lang = (lang === 'vi') ? 'en' : 'vi';
@@ -1321,7 +1333,7 @@ function boot(){
     quizSet = shuffle(pool).slice(0, Math.min(quizCount, pool.length));
     quizIdx = 0; score = 0; quizActive = true; quizLock = false;
     quizBar.classList.add('on');
-    if (isMobile) panel.classList.remove('open');
+    if (isMobile){ panel.classList.remove('open'); ip.style.display = 'none'; }
     showQuestion();
   }
   function resolveAnswer(id){

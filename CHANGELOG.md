@@ -7,6 +7,11 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Sửa lỗi — Bảng thông tin không hiện trên điện thoại
+- Trên điện thoại, chọn thiên thể nay **hiện mô tả + fun fact** (trước đây CSS ẩn cứng nên không bao giờ thấy). Màn hình dọc: bảng là tấm trượt dưới đáy, vẫn nhìn thấy hành tinh.
+- Thanh tour dời lên trên để không đè bảng; bảng tự ẩn khi chơi đố vui; đổi ngôn ngữ không mở lại bảng đang đóng.
+- Kiểm thử: +7 checks (75 tổng).
+
 ## Sửa lỗi — Nút góc phải che bảng thông tin
 - Bảng thông tin chừa chỗ cho 3 nút 🔗 / EN / 🔇, nên **tên thiên thể** và nút **✕** không còn bị che (kể cả khi cuộn nội dung). Nút ✕ nay bấm được.
 - Kiểm thử: +3 checks (68 tổng).
