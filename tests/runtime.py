@@ -373,9 +373,10 @@ def main():
         pq.add_init_script("window.__spoken=[]; if (window.speechSynthesis) speechSynthesis.speak = u => __spoken.push(u.text);")
         pq.goto(f"http://127.0.0.1:{port}/index.html?lang=vi", wait_until="load", timeout=30000); pq.wait_for_timeout(1200)
         pq.evaluate("""() => { quizStartBtn.click(); document.querySelector('[data-topic=dwarf]').click(); quizBegin.click(); }""")
-        for i in range(5):
+        total = pq.evaluate("() => parseInt(quizMeta.textContent.split('/')[1])")
+        for i in range(total):
             pq.evaluate("""() => { const q = QUIZ.find(q => q.q.vi === quizQ.textContent); __solar.byId[q.answer].row.click(); }""")
-            if i < 4: pq.wait_for_function("i => quizMeta.textContent.startsWith('Câu ' + (i+2))", arg=i, timeout=8000)
+            if i < total - 1: pq.wait_for_function("i => quizMeta.textContent.startsWith('Câu ' + (i+2))", arg=i, timeout=8000)
         pq.evaluate("quizExit.click()"); pq.wait_for_timeout(2300)
         check("quiz: leaving after the last answer shows no result popup", "on" not in (pq.get_attribute("#quizResult", "class") or ""))
         secs = "() => parseInt(quizTimer.textContent.replace(/[^0-9]/g, ''))"
@@ -403,6 +404,34 @@ def main():
             return bad; }""")
         check("moons are never hidden behind their planet when followed", not hidden, str(hidden))
         pq.close()
+
+        # Dễ dùng: thông báo, bật tiếng, Esc, câu đố đủ số lượng, nhãn theo ngôn ngữ
+        ctx = browser.new_context(viewport={"width": 1280, "height": 720}); pu = ctx.new_page()
+        pu.on("pageerror", lambda e: errors.append("ux: " + str(e)))
+        pu.add_init_script("window.__plays=0; const _p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function(){ if (this.id === 'bgm') __plays++; return _p.call(this); };")
+        pu.goto(f"http://127.0.0.1:{port}/index.html?lang=vi", wait_until="load", timeout=30000); pu.wait_for_timeout(1200)
+        q = pu.evaluate("""() => { const n = {}, bad = []; for (const x of QUIZ){ n[x.cat] = (n[x.cat]||0)+1; if (!__solar.byId[x.answer] || !x.q.vi || !x.q.en) bad.push(x.answer); }
+            return {n, bad, dup: QUIZ.length - new Set(QUIZ.map(x => x.q.vi)).size}; }""")
+        check("every quiz topic has 10+ questions", min(q["n"].values()) >= 10 and not q["bad"] and not q["dup"], str(q))
+        pu.check("#cbNarrate"); pu.wait_for_timeout(200)
+        check("ticking narration while muted turns sound on and says so", pu.get_attribute("#musicBtn", "aria-pressed") == "true"
+              and "on" in (pu.get_attribute("#toast", "class") or ""), pu.text_content("#toast"))
+        pu.click("#shareBtn")
+        pu.wait_for_function("() => /liên kết|Chưa chép/.test(toast.textContent) && toast.classList.contains('on')", timeout=5000)
+        check("share button shows a visible message", True, pu.text_content("#toast"))
+        pu.click("#weightBtn"); pu.click("#weightInput"); pu.keyboard.press("Escape"); pu.wait_for_timeout(150)
+        check("Escape closes weight panel while typing", "on" not in (pu.get_attribute("#weightPanel", "class") or ""))
+        left = pu.evaluate("""() => { langBtn.click(); const r = [...document.querySelectorAll('[aria-label]')].filter(e => /[à-ỹđ]/i.test(e.getAttribute('aria-label'))).map(e => e.id); langBtn.click(); return r; }""")
+        check("no Vietnamese labels left in English mode", not left, str(left))
+        pu.click("#seasonBtn")
+        try:
+            pu.wait_for_function("() => __solar.seasonEarthHasMap()", timeout=8000); mapped = True
+        except PlaywrightTimeout: mapped = False
+        check("seasons scene shows Earth's real surface", mapped)
+        pu.reload(); pu.wait_for_timeout(1000)
+        n0 = pu.evaluate("__plays"); pu.mouse.click(640, 700); pu.wait_for_timeout(200)
+        check("remembered music starts on the first touch", pu.evaluate("(n) => __plays > n || !bgm.paused", n0))
+        ctx.close()
 
         # Phone: info panel is a bottom sheet, opened by picking a body
         page4 = browser.new_page(viewport={"width": 375, "height": 812})
