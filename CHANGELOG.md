@@ -7,6 +7,11 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Nhạc nền mới
+- Thay bài cũ (có tiếng đếm ngược, không rõ nguồn) bằng **nhạc êm không lời tự tạo** (`tools/gen-music.py`); chỉ tải khi bật tiếng.
+- Nhạc **tự nhỏ lại khi đọc lời kể**, đọc xong thì to dần trở lại.
+- Kiểm thử: +2 checks (107 tổng).
+
 ## Dễ dùng hơn — Thông báo, âm thanh, thêm câu đố
 - **Đố vui**: thêm 17 câu, chủ đề nào cũng có ít nhất 10 câu (tổng 41 câu).
 - Chọn "Đọc lời kể" khi đang tắt tiếng thì **tự bật tiếng** và có thông báo; mở lại trang mà trước đó đang bật nhạc thì nhạc phát từ lần chạm đầu tiên.

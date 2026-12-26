@@ -26,7 +26,7 @@ tests/runtime.py           # smoke test runtime (Playwright headless) — 39 che
 .github/workflows/runtime-test.yml   # CI chạy test trên mỗi PR
 CHANGELOG.md               # nhật ký từng phase
 assets/
-  ├─ audio.mp3             # nhạc nền
+  ├─ music.mp3             # nhạc nền không lời (sinh bằng tools/gen-music.py)
   ├─ vendor/three.min.js   # Three.js r128 (tải bằng download-assets.sh, đã commit)
   ├─ textures/*.jpg        # texture hành tinh (đã commit, cho GitHub Pages)
   └─ narration/<vi|en>/<id>.mp3   # 52 file đọc lời kể (sinh bằng gTTS, đã commit)

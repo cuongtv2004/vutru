@@ -144,7 +144,7 @@
 </head>
 <body>
 
-<audio id="bgm" src="assets/audio.mp3" loop preload="auto"></audio>
+<audio id="bgm" src="assets/music.mp3" loop preload="none"></audio>
 
 <div id="wrap">
   <canvas id="space" tabindex="0" role="application" aria-label="Mô hình 3D hệ mặt trời — dùng phím mũi tên để xoay, +/- để phóng to"></canvas>
@@ -724,7 +724,21 @@ function boot(){
   const bgm = document.getElementById('bgm');
   const musicBtn = document.getElementById('musicBtn');
   const narrAudio = new Audio();   // dùng cho đọc lời kể (file mp3 sinh sẵn)
-  bgm.volume = 0.55;
+  // Nhạc nền tự nhỏ lại khi đang đọc lời kể, đọc xong thì to dần trở lại
+  const BGM_VOL = 0.55, BGM_DUCK = 0.12;
+  let bgmFade = null;
+  function duckMusic(on){
+    const goal = on ? BGM_DUCK : BGM_VOL;
+    clearInterval(bgmFade);
+    bgmFade = setInterval(() => {
+      const d = goal - bgm.volume;
+      if (Math.abs(d) < 0.03){ bgm.volume = goal; clearInterval(bgmFade); }
+      else bgm.volume = Math.min(1, Math.max(0, bgm.volume + Math.sign(d) * 0.03));
+    }, 40);
+  }
+  bgm.volume = BGM_VOL;
+  narrAudio.addEventListener('playing', () => duckMusic(true));
+  for (const ev of ['pause', 'ended', 'error']) narrAudio.addEventListener(ev, () => duckMusic(false));
   let soundOn = localStorage.getItem('ssSound') === 'on';   // không có thì coi như TẮT
   function setSound(on){
     soundOn = on;
