@@ -7,6 +7,14 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Sửa lỗi — Các chế độ xem, đố vui, đọc lời kể
+- **So sánh kích thước & Khoảng cách thật**: mở ra là thấy đủ mọi thiên thể (cả trên điện thoại), nhãn không đè nhau, không còn mặt tối; kéo để trượt sang hai bên, phóng to để xem kỹ, bấm vào thiên thể để bay tới.
+- **Đố vui**: thoát sau câu cuối không còn bật bảng kết quả; đổi ngôn ngữ không đặt lại đồng hồ; mở "Cân nặng" thì kết thúc lượt đố.
+- **Đọc lời kể**: bấm nhanh qua nhiều hành tinh không còn đọc chen tên cũ.
+- Bấm vào nền trời ở chế độ Chòm sao không còn chọn thiên thể đang ẩn; chọn thiên thể từ danh sách thì thoát chế độ rồi bay tới.
+- Bám theo mặt trăng: nhìn từ trên xuống để hành tinh mẹ không che mất; mặt trăng quá nhanh được hãm lại cho dễ nhìn.
+- Kiểm thử: +12 checks (98 tổng).
+
 ## Sửa kiến thức — Mô hình 3D đúng hơn
 - Hành tinh và vệ tinh bay **đúng chiều** (ngược chiều kim đồng hồ nhìn từ phía bắc), kể cả cảnh pha Mặt Trăng và mùa; Triton bay ngược.
 - 8 hành tinh và Mặt Trăng nằm **gần đúng vị trí thật theo ngày**; trục nghiêng thật (Sao Thiên Vương nằm nghiêng, có vành mỏng); vệ tinh luôn quay một mặt về hành tinh; bấm tạm dừng thì vệ tinh cũng dừng.
