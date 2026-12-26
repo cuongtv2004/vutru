@@ -280,6 +280,37 @@ def main():
               page3.eval_on_selector("#infoPanel", "e=>getComputedStyle(e).display") == "none")
         page3.close()
 
+        # Phone: info panel is a bottom sheet, opened by picking a body
+        page4 = browser.new_page(viewport={"width": 375, "height": 812})
+        page4.on("pageerror", lambda e: errors.append("page4: " + str(e)))
+        page4.goto(f"http://127.0.0.1:{port}/index.html?lang=vi", wait_until="load", timeout=30000)
+        page4.wait_for_timeout(1500)
+        shown = lambda: page4.eval_on_selector("#infoPanel", "e=>getComputedStyle(e).display") != "none"
+        pick = lambda i: (page4.eval_on_selector_all("#bodyList .body-row", f"els=>els[{i}].click()"),
+                          page4.wait_for_timeout(300))
+        check("phone: info panel closed on load", not shown())
+        page4.click("#menuBtn"); page4.wait_for_timeout(400)
+        pick(3)
+        check("phone: picking a body shows info panel", shown()
+              and len((page4.text_content("#ipDesc") or "").strip()) > 0)
+        check("phone: info panel leaves the planet visible", page4.evaluate(
+              "() => document.elementFromPoint(innerWidth/2, innerHeight/2).id") == "space")
+        page4.click("#ipClose"); page4.wait_for_timeout(200)
+        check("phone: info panel closes", not shown())
+        page4.click("#langBtn"); page4.wait_for_timeout(300)
+        check("phone: language switch keeps panel closed", not shown())
+        page4.eval_on_selector("#tourStartBtn", "e=>e.click()"); page4.wait_for_timeout(400)
+        check("phone: tour bar and info panel don't overlap", shown() and page4.evaluate("""() => {
+            const a = document.getElementById('tourBar').getBoundingClientRect();
+            const b = document.getElementById('infoPanel').getBoundingClientRect();
+            return a.height > 0 && a.bottom <= b.top; }"""))
+        page4.click("#tourExit")
+        page4.eval_on_selector("#quizStartBtn", "e=>e.click()"); page4.wait_for_timeout(200)
+        page4.click("#quizBegin"); page4.wait_for_timeout(200)
+        pick(3)
+        check("phone: info panel stays out of the way during quiz", not shown())
+        page4.close()
+
         browser.close()
 
     httpd.shutdown()
