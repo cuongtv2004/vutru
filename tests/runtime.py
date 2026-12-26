@@ -88,10 +88,25 @@ def main():
         check("tour bar visible",
               page.eval_on_selector("#tourBar", "e=>getComputedStyle(e).display") != "none")
         p0 = page.text_content("#tourPos")
-        check("tour includes dwarf planets (14 stops)", (p0 or "").endswith("/14"), p0)
+        check("tour starts at the Sun, not counted as a planet", p0 == "Mặt Trời", p0)
         page.click("#tourNext"); page.wait_for_timeout(400)
         check("tour advances", page.text_content("#tourPos") != p0, f"{p0} -> {page.text_content('#tourPos')}")
+        seen = [page.text_content("#tourPos")]
+        for _ in range(12):
+            page.click("#tourNext"); seen.append(page.text_content("#tourPos"))
+        check("tour counts 8 planets then 5 dwarf planets",
+              seen == [f"Hành tinh {i}/8" for i in range(1, 9)] + [f"Hành tinh lùn {i}/5" for i in range(1, 6)], str(seen))
         page.click("#tourExit"); page.wait_for_timeout(300)
+
+        # Body type labels: 8 planets vs 5 dwarf planets
+        heads = page.eval_on_selector_all("#bodyList .body-group", "els=>els.map(e=>e.textContent)")
+        check("body list grouped by type", heads == ["NGÔI SAO", "8 HÀNH TINH", "5 HÀNH TINH LÙN"], str(heads))
+        kinds = page.evaluate("""() => [...document.querySelectorAll('#bodyList .body-row')].map(r => {
+            r.click(); return document.getElementById('ipKind').textContent; })""")
+        check("info panel labels every body's type", len(kinds) == 26
+              and sum("Hành tinh thứ" in k for k in kinds) == 8
+              and sum("Hành tinh lùn" in k for k in kinds) == 5
+              and sum("Vệ tinh của" in k for k in kinds) == 12, str(kinds))
 
         # Quiz: setup screen -> begin -> play through -> result + high score
         page.click("#quizStartBtn"); page.wait_for_timeout(400)

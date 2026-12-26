@@ -7,6 +7,12 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Nội dung — Phân biệt 8 hành tinh với 5 hành tinh lùn
+- Tour không còn đếm "1/14" (dễ hiểu nhầm là 14 hành tinh) mà ghi **Hành tinh 1/8 … Hành tinh lùn 1/5**; danh sách thiên thể chia nhóm; bảng thông tin ghi rõ loại (ngôi sao / hành tinh thứ mấy / hành tinh lùn / vệ tinh của ai).
+- Cập nhật số vệ tinh theo NASA/JPL (12/2026): Sao Mộc 115, Sao Thổ 293, Sao Thiên Vương 29; thêm vệ tinh của Haumea (2) và Makemake (1).
+- Sửa: Vết Đỏ Lớn ít nhất 190 năm (nghiên cứu 2024); Triton phun **khí** nitơ; mưa trên Titan là metan **lỏng**. Sinh lại audio các câu đã đổi.
+- Kiểm thử: +3 checks (78 tổng).
+
 ## Sửa lỗi — Bảng thông tin không hiện trên điện thoại
 - Trên điện thoại, chọn thiên thể nay **hiện mô tả + fun fact** (trước đây CSS ẩn cứng nên không bao giờ thấy). Màn hình dọc: bảng là tấm trượt dưới đáy, vẫn nhìn thấy hành tinh.
 - Thanh tour dời lên trên để không đè bảng; bảng tự ẩn khi chơi đố vui; đổi ngôn ngữ không mở lại bảng đang đóng.

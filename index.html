@@ -60,7 +60,7 @@
   #tourBar.on { display:flex; }
   #tourBar button { width:34px; height:34px; padding:0; font-size:14px; line-height:1; color:#dfe6f5; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.25); border-radius:50%; cursor:pointer; }
   #tourBar button:hover { background:rgba(255,255,255,0.18); }
-  #tourPos { font-size:12px; color:#cfd7ea; min-width:34px; text-align:center; }
+  #tourPos { white-space:nowrap; font-size:12px; color:#cfd7ea; min-width:34px; text-align:center; }
   /* Quiz */
   #quizStartBtn { width:100%; margin:6px 0 2px; padding:8px; font-size:12px; font-weight:bold; color:#0a1e14; background:linear-gradient(90deg,#5fe0a0,#8ff0c4); border:none; border-radius:8px; cursor:pointer; font-family:inherit; }
   #quizStartBtn:hover { filter:brightness(1.08); }
@@ -187,6 +187,7 @@
       <div id="ipName" style="font-size:16px;font-weight:bold;color:#eef2fb;">Mặt Trời</div>
       <button id="ipClose" aria-label="Đóng" style="width:28px;height:28px;padding:0;font-size:15px;line-height:1;color:#9aa6c2;border:none;background:transparent;cursor:pointer;">✕</button>
     </div>
+    <div id="ipKind" style="font-size:11px;font-weight:bold;color:#9fc0ff;line-height:1.45;margin:3px 0 8px;"></div>
     <img id="ipImg" alt="" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin:10px 0;background:#101627;" />
     <div id="ipDesc" style="font-size:12px;color:#b6c0d8;line-height:1.65;"></div>
     <div id="ipFun"></div>
@@ -278,7 +279,7 @@
     <button id="tourPrev" aria-label="Trước">◀</button>
     <button id="tourPlay" aria-label="Tạm dừng tour">❚❚</button>
     <button id="tourNext" aria-label="Tiếp">▶</button>
-    <span id="tourPos">1/9</span>
+    <span id="tourPos"></span>
     <button id="tourExit" aria-label="Thoát tour">✕</button>
   </div>
 
@@ -334,6 +335,9 @@ const DATA = [
   {id:'eris', color:0xcfc8bd, r:0.6, orbit:300, period:204060, dwarf:true}
 ];
 
+const PLANET_IDS = DATA.filter(d => d.id !== 'sun' && !d.dwarf).map(d => d.id);
+const DWARF_IDS = DATA.filter(d => d.dwarf).map(d => d.id);
+
 const I18N = {
   vi: {
     locale:'vi-VN',
@@ -353,6 +357,9 @@ const I18N = {
       seasonCaption:'Trục Trái Đất nghiêng 23,5° và luôn chỉ về một hướng. Kéo thanh trượt để Trái Đất đi quanh Mặt Trời: nửa cầu nào nghiêng về phía Mặt Trời thì đang là mùa hè (ngày dài hơn). Trái Đất tự quay tạo ra ngày và đêm.',
       seasonNames:{spring:'Mùa Xuân',summer:'Mùa Hè',autumn:'Mùa Thu',winter:'Mùa Đông'},
       seasonNorth:'Bắc bán cầu', seasonNote:'🔁 Nam bán cầu thì ngược lại.',
+      kindStar:'⭐ Ngôi sao', kindPlanet:n=>'🪐 Hành tinh thứ '+n+' trong 8 hành tinh', kindDwarf:'🔹 Hành tinh lùn — không tính vào 8 hành tinh', kindMoon:p=>'🌙 Vệ tinh của '+p,
+      groupStar:'NGÔI SAO', groupPlanet:'8 HÀNH TINH', groupDwarf:'5 HÀNH TINH LÙN',
+      tourPlanet:n=>'Hành tinh '+n+'/8', tourDwarf:n=>'Hành tinh lùn '+n+'/5',
       quizStart:'🎯 Đố vui', quizCorrect:'Chính xác! 🎉', quizWrong:'Chưa đúng rồi 😅', quizReplay:'Chơi lại', quizClose:'Đóng',
       quizMeta:(i,n,s)=>'Câu '+i+'/'+n+' · Điểm: '+s, quizResult:(s,n)=>'Bé trả lời đúng '+s+'/'+n+' câu!',
       quizSetupTitle:'Chọn chủ đề & số câu', quizBegin:'Bắt đầu',
@@ -379,23 +386,23 @@ const I18N = {
       mars:{name:'Sao Hỏa', desc:'"Hành tinh đỏ" — màu sắc đến từ oxit sắt trên bề mặt. Có núi lửa Olympus Mons cao 21,9 km và hẻm núi Valles Marineris dài 4.000 km, đều lớn nhất hệ.', stats:[['Đường kính','6.779 km'],['Cách Mặt Trời','1,52 AU'],['Chu kỳ quỹ đạo','687 ngày'],['Vệ tinh','2']]},
       phobos:{name:'Phobos', desc:'Vệ tinh nhỏ hình củ khoai, quay quanh Sao Hỏa chỉ trong 7,7 giờ và đang xoắn ốc dần vào trong — vài chục triệu năm nữa sẽ vỡ tan hoặc đâm xuống.', stats:[['Kích thước','~22 km'],['Chu kỳ','7,7 giờ']]},
       deimos:{name:'Deimos', desc:'Vệ tinh ngoài cùng và nhỏ hơn của Sao Hỏa, bề mặt phủ lớp bụi regolith dày khiến nó trông nhẵn hơn Phobos.', stats:[['Kích thước','~12 km'],['Chu kỳ','30 giờ']]},
-      jupiter:{name:'Sao Mộc', desc:'Hành tinh khí khổng lồ lớn nhất hệ, nặng hơn tất cả các hành tinh còn lại cộng lại. Vết Đỏ Lớn là cơn bão khổng lồ đã hoành hành ít nhất 350 năm.', stats:[['Đường kính','139.820 km'],['Cách Mặt Trời','5,2 AU'],['Chu kỳ quỹ đạo','11,9 năm'],['Vệ tinh','95']]},
+      jupiter:{name:'Sao Mộc', desc:'Hành tinh khí khổng lồ lớn nhất hệ, nặng hơn tất cả các hành tinh còn lại cộng lại. Vết Đỏ Lớn là cơn bão khổng lồ đã kéo dài ít nhất 190 năm.', stats:[['Đường kính','139.820 km'],['Cách Mặt Trời','5,2 AU'],['Chu kỳ quỹ đạo','11,9 năm'],['Vệ tinh','115']]},
       io:{name:'Io', desc:'Thiên thể núi lửa hoạt động mạnh nhất hệ mặt trời với hơn 400 núi lửa, do lực thủy triều của Sao Mộc liên tục bóp nặn lòng nó.', stats:[['Đường kính','3.643 km'],['Chu kỳ','1,8 ngày']]},
       europa:{name:'Europa', desc:'Dưới lớp vỏ băng là đại dương nước lỏng có thể chứa gấp đôi lượng nước của Trái Đất — một trong những nơi hứa hẹn nhất để tìm sự sống.', stats:[['Đường kính','3.122 km'],['Chu kỳ','3,6 ngày']]},
       ganymede:{name:'Ganymede', desc:'Vệ tinh lớn nhất hệ mặt trời, to hơn cả Sao Thủy, và là vệ tinh duy nhất có từ trường riêng.', stats:[['Đường kính','5.268 km'],['Chu kỳ','7,2 ngày']]},
       callisto:{name:'Callisto', desc:'Bề mặt cổ xưa nhiều hố va chạm nhất trong hệ, gần như không thay đổi suốt 4 tỷ năm.', stats:[['Đường kính','4.821 km'],['Chu kỳ','16,7 ngày']]},
-      saturn:{name:'Sao Thổ', desc:'Nổi tiếng với hệ vành đai lộng lẫy làm từ băng và đá, trải rộng 282.000 km nhưng chỉ dày khoảng 10 mét. Mật độ thấp đến mức có thể nổi trên nước.', stats:[['Đường kính','116.460 km'],['Cách Mặt Trời','9,5 AU'],['Chu kỳ quỹ đạo','29,5 năm'],['Vệ tinh','146']]},
+      saturn:{name:'Sao Thổ', desc:'Nổi tiếng với hệ vành đai lộng lẫy làm từ băng và đá, trải rộng 282.000 km nhưng chỉ dày khoảng 10 mét. Mật độ thấp đến mức có thể nổi trên nước.', stats:[['Đường kính','116.460 km'],['Cách Mặt Trời','9,5 AU'],['Chu kỳ quỹ đạo','29,5 năm'],['Vệ tinh','293']]},
       enceladus:{name:'Enceladus', desc:'Phun những cột băng và hơi nước từ đại dương ngầm qua các khe nứt ở cực nam — vật chất này tạo nên vành E của Sao Thổ.', stats:[['Đường kính','504 km'],['Chu kỳ','1,4 ngày']]},
       titan:{name:'Titan', desc:'Vệ tinh duy nhất có khí quyển dày, với sông hồ methane lỏng trên bề mặt — thế giới duy nhất ngoài Trái Đất có chất lỏng ổn định trên bề mặt.', stats:[['Đường kính','5.150 km'],['Chu kỳ','15,9 ngày']]},
-      uranus:{name:'Sao Thiên Vương', desc:'Hành tinh băng khổng lồ nghiêng 98° — gần như "lăn" trên quỹ đạo, khiến mỗi cực có 42 năm sáng rồi 42 năm tối. Màu xanh lam nhạt do khí methane.', stats:[['Đường kính','50.724 km'],['Cách Mặt Trời','19,2 AU'],['Chu kỳ quỹ đạo','84 năm'],['Vệ tinh','28']]},
+      uranus:{name:'Sao Thiên Vương', desc:'Hành tinh băng khổng lồ nghiêng 98° — gần như "lăn" trên quỹ đạo, khiến mỗi cực có 42 năm sáng rồi 42 năm tối. Màu xanh lam nhạt do khí methane.', stats:[['Đường kính','50.724 km'],['Cách Mặt Trời','19,2 AU'],['Chu kỳ quỹ đạo','84 năm'],['Vệ tinh','29']]},
       miranda:{name:'Miranda', desc:'Bề mặt chắp vá kỳ lạ với vách núi Verona Rupes cao ~20 km — vách đứng cao nhất hệ mặt trời.', stats:[['Đường kính','471 km'],['Chu kỳ','1,4 ngày']]},
       neptune:{name:'Sao Hải Vương', desc:'Hành tinh xa nhất, được phát hiện năm 1846 bằng tính toán toán học trước khi quan sát. Gió ở đây đạt 2.100 km/h — nhanh nhất hệ mặt trời.', stats:[['Đường kính','49.244 km'],['Cách Mặt Trời','30 AU'],['Chu kỳ quỹ đạo','165 năm'],['Vệ tinh','16']]},
-      triton:{name:'Triton', desc:'Quay ngược chiều quỹ đạo của Sao Hải Vương — dấu hiệu nó là thiên thể vành đai Kuiper bị bắt giữ. Có mạch phun nitơ lỏng dù lạnh -235°C.', stats:[['Đường kính','2.707 km'],['Chu kỳ','5,9 ngày']]},
+      triton:{name:'Triton', desc:'Quay ngược chiều quỹ đạo của Sao Hải Vương — dấu hiệu nó là thiên thể vành đai Kuiper bị bắt giữ. Có những cột khí nitơ phun lên cao dù lạnh tới -235°C.', stats:[['Đường kính','2.707 km'],['Chu kỳ','5,9 ngày']]},
       ceres:{name:'Ceres', desc:'Hành tinh lùn duy nhất nằm trong vành đai tiểu hành tinh giữa Sao Hỏa và Sao Mộc, và là thiên thể lớn nhất ở đó. Có thể có nước đá dưới bề mặt.', stats:[['Đường kính','940 km'],['Cách Mặt Trời','2,77 AU'],['Chu kỳ quỹ đạo','4,6 năm']]},
       pluto:{name:'Sao Diêm Vương', desc:'Từng được coi là hành tinh thứ 9, năm 2006 được xếp lại thành hành tinh lùn. Bề mặt băng giá -229°C với "trái tim" băng nitơ nổi tiếng.', stats:[['Đường kính','2.377 km'],['Cách Mặt Trời','39,5 AU'],['Chu kỳ quỹ đạo','248 năm'],['Vệ tinh','5']]},
       charon:{name:'Charon', desc:'Vệ tinh lớn nhất của Sao Diêm Vương, lớn bằng nửa nó — hai thiên thể quay quanh nhau như một cặp đôi.', stats:[['Đường kính','1.212 km'],['Chu kỳ','6,4 ngày']]},
-      haumea:{name:'Haumea', desc:'Hành tinh lùn hình quả trứng do tự quay cực nhanh (chỉ 4 giờ một vòng). Có vành đai và hai mặt trăng.', stats:[['Đường kính','~1.560 km'],['Cách Mặt Trời','43 AU'],['Chu kỳ quỹ đạo','285 năm']]},
-      makemake:{name:'Makemake', desc:'Hành tinh lùn ở vành đai Kuiper, ánh đỏ hồng do các phân tử hữu cơ. Đặt theo tên thần sáng tạo của người Rapa Nui (đảo Phục Sinh).', stats:[['Đường kính','~1.430 km'],['Cách Mặt Trời','45,8 AU'],['Chu kỳ quỹ đạo','305 năm']]},
+      haumea:{name:'Haumea', desc:'Hành tinh lùn hình quả trứng do tự quay cực nhanh (chỉ 4 giờ một vòng). Có vành đai và hai mặt trăng.', stats:[['Đường kính','~1.560 km'],['Cách Mặt Trời','43 AU'],['Chu kỳ quỹ đạo','285 năm'],['Vệ tinh','2']]},
+      makemake:{name:'Makemake', desc:'Hành tinh lùn ở vành đai Kuiper, ánh đỏ hồng do các phân tử hữu cơ. Đặt theo tên thần sáng tạo của người Rapa Nui (đảo Phục Sinh).', stats:[['Đường kính','~1.430 km'],['Cách Mặt Trời','45,8 AU'],['Chu kỳ quỹ đạo','305 năm'],['Vệ tinh','1']]},
       eris:{name:'Eris', desc:'Hành tinh lùn nặng nhất đã biết. Chính việc phát hiện ra nó đã dẫn đến việc Sao Diêm Vương bị "giáng cấp". Rất xa và lạnh.', stats:[['Đường kính','2.326 km'],['Cách Mặt Trời','68 AU'],['Chu kỳ quỹ đạo','557 năm'],['Vệ tinh','1']]}
     }
   },
@@ -417,6 +424,9 @@ const I18N = {
       seasonCaption:'Earth\'s axis is tilted 23.5° and always points the same way. Drag the slider to move Earth around the Sun: whichever hemisphere leans toward the Sun is having summer (longer days). Earth\'s spin makes day and night.',
       seasonNames:{spring:'Spring',summer:'Summer',autumn:'Autumn',winter:'Winter'},
       seasonNorth:'Northern hemisphere', seasonNote:'🔁 The Southern hemisphere is opposite.',
+      kindStar:'⭐ Star', kindPlanet:n=>'🪐 Planet '+n+' of 8 from the Sun', kindDwarf:'🔹 Dwarf planet — not one of the 8 planets', kindMoon:p=>'🌙 Moon of '+p,
+      groupStar:'STAR', groupPlanet:'8 PLANETS', groupDwarf:'5 DWARF PLANETS',
+      tourPlanet:n=>'Planet '+n+'/8', tourDwarf:n=>'Dwarf planet '+n+'/5',
       quizStart:'🎯 Quiz', quizCorrect:'Correct! 🎉', quizWrong:'Not quite 😅', quizReplay:'Play again', quizClose:'Close',
       quizMeta:(i,n,s)=>'Q '+i+'/'+n+' · Score: '+s, quizResult:(s,n)=>'You got '+s+'/'+n+' right!',
       quizSetupTitle:'Choose topic & length', quizBegin:'Start',
@@ -443,23 +453,23 @@ const I18N = {
       mars:{name:'Mars', desc:'The "Red Planet" — its color comes from iron oxide on the surface. Home to Olympus Mons, a 21.9 km volcano, and Valles Marineris, a 4,000 km canyon, both the largest in the solar system.', stats:[['Diameter','6,779 km'],['Distance from Sun','1.52 AU'],['Orbital period','687 days'],['Moons','2']]},
       phobos:{name:'Phobos', desc:'A potato-shaped little moon that circles Mars in just 7.7 hours, slowly spiraling inward — in a few tens of millions of years it will break apart or crash down.', stats:[['Size','~22 km'],['Orbital period','7.7 hours']]},
       deimos:{name:'Deimos', desc:"The outer and smaller of Mars's moons, blanketed in a thick layer of regolith dust that makes it look smoother than Phobos.", stats:[['Size','~12 km'],['Orbital period','30 hours']]},
-      jupiter:{name:'Jupiter', desc:'The largest gas giant, more massive than all other planets combined. The Great Red Spot is a colossal storm that has raged for at least 350 years.', stats:[['Diameter','139,820 km'],['Distance from Sun','5.2 AU'],['Orbital period','11.9 years'],['Moons','95']]},
+      jupiter:{name:'Jupiter', desc:'The largest gas giant, more massive than all other planets combined. The Great Red Spot is a colossal storm that has raged for at least 190 years.', stats:[['Diameter','139,820 km'],['Distance from Sun','5.2 AU'],['Orbital period','11.9 years'],['Moons','115']]},
       io:{name:'Io', desc:"The most volcanically active body in the solar system with over 400 volcanoes, kneaded relentlessly by Jupiter's tidal forces.", stats:[['Diameter','3,643 km'],['Orbital period','1.8 days']]},
       europa:{name:'Europa', desc:'Beneath its icy shell lies a liquid-water ocean that may hold twice the water of Earth — one of the most promising places to search for life.', stats:[['Diameter','3,122 km'],['Orbital period','3.6 days']]},
       ganymede:{name:'Ganymede', desc:'The largest moon in the solar system, bigger than Mercury, and the only moon with its own magnetic field.', stats:[['Diameter','5,268 km'],['Orbital period','7.2 days']]},
       callisto:{name:'Callisto', desc:'The most heavily cratered surface in the solar system — an ancient landscape nearly unchanged for 4 billion years.', stats:[['Diameter','4,821 km'],['Orbital period','16.7 days']]},
-      saturn:{name:'Saturn', desc:'Famous for its magnificent ring system of ice and rock, spanning 282,000 km yet only about 10 meters thick. Its density is so low it would float on water.', stats:[['Diameter','116,460 km'],['Distance from Sun','9.5 AU'],['Orbital period','29.5 years'],['Moons','146']]},
+      saturn:{name:'Saturn', desc:'Famous for its magnificent ring system of ice and rock, spanning 282,000 km yet only about 10 meters thick. Its density is so low it would float on water.', stats:[['Diameter','116,460 km'],['Distance from Sun','9.5 AU'],['Orbital period','29.5 years'],['Moons','293']]},
       enceladus:{name:'Enceladus', desc:"Sprays plumes of ice and water vapor from a subsurface ocean through fissures at its south pole — this material forms Saturn's E ring.", stats:[['Diameter','504 km'],['Orbital period','1.4 days']]},
       titan:{name:'Titan', desc:'The only moon with a thick atmosphere, with rivers and lakes of liquid methane — the only world besides Earth with stable surface liquid.', stats:[['Diameter','5,150 km'],['Orbital period','15.9 days']]},
-      uranus:{name:'Uranus', desc:'An ice giant tilted 98° — it practically rolls along its orbit, giving each pole 42 years of light followed by 42 years of darkness. Its pale blue color comes from methane.', stats:[['Diameter','50,724 km'],['Distance from Sun','19.2 AU'],['Orbital period','84 years'],['Moons','28']]},
+      uranus:{name:'Uranus', desc:'An ice giant tilted 98° — it practically rolls along its orbit, giving each pole 42 years of light followed by 42 years of darkness. Its pale blue color comes from methane.', stats:[['Diameter','50,724 km'],['Distance from Sun','19.2 AU'],['Orbital period','84 years'],['Moons','29']]},
       miranda:{name:'Miranda', desc:'A strangely patchwork surface featuring Verona Rupes, a cliff ~20 km tall — the highest known cliff in the solar system.', stats:[['Diameter','471 km'],['Orbital period','1.4 days']]},
       neptune:{name:'Neptune', desc:'The most distant planet, discovered in 1846 through mathematical prediction before it was ever observed. Its winds reach 2,100 km/h — the fastest in the solar system.', stats:[['Diameter','49,244 km'],['Distance from Sun','30 AU'],['Orbital period','165 years'],['Moons','16']]},
-      triton:{name:'Triton', desc:"Orbits backwards relative to Neptune's rotation — a sign it is a captured Kuiper Belt object. It has geysers of liquid nitrogen despite being -235°C.", stats:[['Diameter','2,707 km'],['Orbital period','5.9 days']]},
+      triton:{name:'Triton', desc:"Orbits backwards relative to Neptune's rotation — a sign it is a captured Kuiper Belt object. Plumes of nitrogen gas shoot up from it even though it is -235°C.", stats:[['Diameter','2,707 km'],['Orbital period','5.9 days']]},
       ceres:{name:'Ceres', desc:'The only dwarf planet in the asteroid belt between Mars and Jupiter, and the largest body there. It may hold water ice beneath its surface.', stats:[['Diameter','940 km'],['Distance from Sun','2.77 AU'],['Orbital period','4.6 years']]},
       pluto:{name:'Pluto', desc:'Once counted as the 9th planet, reclassified as a dwarf planet in 2006. Its icy -229°C surface has a famous nitrogen-ice "heart".', stats:[['Diameter','2,377 km'],['Distance from Sun','39.5 AU'],['Orbital period','248 years'],['Moons','5']]},
       charon:{name:'Charon', desc:"Pluto's largest moon, about half its size — the two orbit each other like a pair.", stats:[['Diameter','1,212 km'],['Orbital period','6.4 days']]},
-      haumea:{name:'Haumea', desc:'An egg-shaped dwarf planet, squished by its very fast spin (one turn every 4 hours). It has rings and two moons.', stats:[['Diameter','~1,560 km'],['Distance from Sun','43 AU'],['Orbital period','285 years']]},
-      makemake:{name:'Makemake', desc:'A reddish Kuiper Belt dwarf planet, colored by organic molecules. Named after a creator god of the Rapa Nui (Easter Island).', stats:[['Diameter','~1,430 km'],['Distance from Sun','45.8 AU'],['Orbital period','305 years']]},
+      haumea:{name:'Haumea', desc:'An egg-shaped dwarf planet, squished by its very fast spin (one turn every 4 hours). It has rings and two moons.', stats:[['Diameter','~1,560 km'],['Distance from Sun','43 AU'],['Orbital period','285 years'],['Moons','2']]},
+      makemake:{name:'Makemake', desc:'A reddish Kuiper Belt dwarf planet, colored by organic molecules. Named after a creator god of the Rapa Nui (Easter Island).', stats:[['Diameter','~1,430 km'],['Distance from Sun','45.8 AU'],['Orbital period','305 years'],['Moons','1']]},
       eris:{name:'Eris', desc:'The most massive known dwarf planet. Its discovery is what led to Pluto being reclassified. Very far and very cold.', stats:[['Diameter','2,326 km'],['Distance from Sun','68 AU'],['Orbital period','557 years'],['Moons','1']]}
     }
   }
@@ -483,11 +493,11 @@ const FUN = {
     callisto:'Callisto đầy hố va chạm như mặt bị rỗ! 🕳️',
     saturn:'Sao Thổ nhẹ tới mức nếu có bồn tắm đủ to, nó sẽ nổi lềnh bềnh! 🛁',
     enceladus:'Enceladus phun nước đá lên trời như một đài phun nước khổng lồ! ⛲',
-    titan:'Titan có mưa, nhưng là mưa khí metan chứ không phải nước! 🌧️',
+    titan:'Titan có mưa, nhưng là mưa metan lỏng chứ không phải nước! 🌧️',
     uranus:'Sao Thiên Vương nằm nghiêng và lăn quanh Mặt Trời như quả bóng! 🎳',
     miranda:'Miranda có vách đá cao nhất hệ — rơi xuống phải mất mười mấy phút! 🧗',
     neptune:'Gió trên Sao Hải Vương thổi nhanh hơn cả máy bay phản lực! 💨',
-    triton:'Triton quay ngược chiều và phun những mạch nước nitơ đóng băng! ❄️',
+    triton:'Triton quay ngược chiều và phun những cột khí nitơ cao tới 8 km! ❄️',
     ceres:'Ceres nhỏ xíu nhưng là "ông vua" của vành đai tiểu hành tinh! 👑',
     pluto:'Sao Diêm Vương có một "trái tim" băng khổng lồ trên bề mặt! 💙',
     charon:'Charon lớn gần bằng nửa Sao Diêm Vương — chúng nhảy điệu valse quanh nhau! 💫',
@@ -515,7 +525,7 @@ const FUN = {
     uranus:'Uranus is tipped on its side and rolls around the Sun like a ball! 🎳',
     miranda:'Miranda has the tallest cliff in the solar system — a fall would take many minutes! 🧗',
     neptune:'Winds on Neptune blow faster than a jet plane! 💨',
-    triton:'Triton orbits backwards and erupts frozen nitrogen geysers! ❄️',
+    triton:'Triton orbits backwards and shoots nitrogen gas up to 8 km high! ❄️',
     ceres:'Tiny Ceres is the king of the asteroid belt! 👑',
     pluto:'Pluto has a giant icy "heart" on its surface! 💙',
     charon:"Charon is nearly half Pluto's size — they waltz around each other! 💫",
@@ -920,7 +930,17 @@ function boot(){
 
   // ---- sidebar list + labels (keyboard-accessible buttons) ----
   const list = document.getElementById('bodyList');
+  const groups = [];   // tiêu đề nhóm: ngôi sao / 8 hành tinh / 5 hành tinh lùn (vệ tinh nằm dưới thiên thể mẹ)
   for (const b of bodies){
+    const top = b.parent || b;
+    const key = top.id === 'sun' ? 'groupStar' : (top.dwarf ? 'groupDwarf' : 'groupPlanet');
+    if (!groups.length || groups[groups.length-1].key !== key){
+      const head = document.createElement('div');
+      head.className = 'lbl-sec body-group';
+      list.appendChild(head);
+      groups.push({key, head, items:[]});
+    }
+    groups[groups.length-1].items.push(b);
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'body-row' + (b.indent ? ' moon' : '');
@@ -946,6 +966,7 @@ function boot(){
       b.row.style.display = hit ? '' : 'none';
       if (hit) shown++;
     }
+    for (const g of groups) g.head.style.display = g.items.some(b => b.row.style.display !== 'none') ? '' : 'none';
     bodyNoMatch.style.display = shown ? 'none' : '';
   }
   bodySearch.addEventListener('input', filterBodyList);
@@ -960,6 +981,14 @@ function boot(){
   let days = 0, playing = true, speed = 10, showLabels = true;
   const startDate = new Date();
 
+  // Loại thiên thể: phân biệt rõ 8 hành tinh với 5 hành tinh lùn (để bé không đếm thành 13–14 hành tinh)
+  function kindText(b){
+    const u = T().ui;
+    if (b.parent) return u.kindMoon(T().bodies[b.parent.id].name);
+    if (b.dwarf) return u.kindDwarf;
+    return b.id === 'sun' ? u.kindStar : u.kindPlanet(PLANET_IDS.indexOf(b.id) + 1);
+  }
+
   function selectBody(b){
     if (selected){ selected.row.classList.remove('sel'); selected.row.removeAttribute('aria-current'); }
     selected = b;
@@ -970,6 +999,7 @@ function boot(){
     announce(info.name);
     if (!touring) playNarration(b.id, info.name + '. ' + ((FUN[lang] && FUN[lang][b.id]) || ''));
     document.getElementById('ipName').textContent = info.name;
+    document.getElementById('ipKind').textContent = kindText(b);
     document.getElementById('ipDesc').textContent = info.desc || '';
     const funEl = document.getElementById('ipFun');
     const funTxt = (FUN[lang] && FUN[lang][b.id]) || '';
@@ -1055,6 +1085,8 @@ function boot(){
     document.getElementById('nwBody').textContent = u.nwBody;
     document.getElementById('langBtn').textContent = (lang === 'vi') ? 'EN' : 'VI';
     document.title = (lang === 'vi') ? 'Hệ Mặt Trời 3D — Khám phá vũ trụ' : '3D Solar System — Explore the universe';
+    for (const g of groups) g.head.textContent = T().ui[g.key];
+    if (touring) updateTourBar();
     for (const b of bodies){ b.row.querySelector('.rowname').textContent = T().bodies[b.id].name; b.label.textContent = T().bodies[b.id].name; }
     applyLayout();
     if (selected){
@@ -1203,7 +1235,10 @@ function boot(){
 
   function clearTourTimer(){ if (tourTimer){ clearTimeout(tourTimer); tourTimer = null; } }
   function scheduleNext(delay){ clearTourTimer(); tourTimer = setTimeout(() => tourGo(tourIdx + 1), delay); }
-  function updateTourBar(){ tourPosEl.textContent = (tourIdx + 1) + '/' + tourOrder.length; }
+  function updateTourBar(){ 
+    const id = tourOrder[tourIdx], p = PLANET_IDS.indexOf(id), d = DWARF_IDS.indexOf(id);
+    tourPosEl.textContent = p >= 0 ? T().ui.tourPlanet(p + 1) : d >= 0 ? T().ui.tourDwarf(d + 1) : T().bodies[id].name;
+  }
 
   function tourGo(i){
     if (i < 0) i = 0;
