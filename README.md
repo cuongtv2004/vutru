@@ -26,6 +26,7 @@ Mô phỏng hệ mặt trời 3D tương tác, chạy thẳng trên trình duy�
 - ⚖️ **Cân nặng của em** — nhập cân nặng, xem mình nặng bao nhiêu trên mỗi thiên thể (theo trọng lực bề mặt thật).
 - 🌗 **Pha Mặt Trăng & nhật/nguyệt thực** — mô phỏng Mặt Trời–Trái Đất–Mặt Trăng, 8 pha + nhật/nguyệt thực khi thẳng hàng.
 - 🌍 **Ngày/đêm & mùa** — Trái Đất nghiêng trục 23,5° quay quanh Mặt Trời, minh hoạ các mùa và ranh giới ngày/đêm.
+- 🔭 **Khám phá thêm** — 14 chủ đề có hình 3D và giọng đọc: hành tinh lùn, sao chổi, sao băng, tinh vân, sao lùn nâu, siêu tân tinh, sao neutron, lỗ đen, Dải Ngân Hà…
 - 🌌 **Bầu trời đêm** — đứng ở Hà Nội, Đà Nẵng hoặc TP.HCM nhìn lên trời theo ngày và giờ: 12 chòm hoàng đạo cùng Lạp Hộ, Bắc Đẩu, Tiên Hậu, Thiên Nga, kèm lời chỉ dẫn quay mặt về hướng nào.
 
 **Tiện ích**

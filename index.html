@@ -138,8 +138,24 @@
   #constBtn.active { box-shadow:0 0 0 2px #8fa6f0, 0 0 12px rgba(143,166,240,0.6); }
   .const-label { position:absolute; font-size:12px; font-weight:bold; color:#e6edff; text-shadow:0 0 7px rgba(110,168,224,0.95), 0 0 2px #000; transform:translate(-50%,-100%); white-space:nowrap; pointer-events:none; }
   /* Phase & eclipse / seasons mini-scenes (shared) */
-  #phasePanel, #seasonPanel { position:absolute; inset:0; z-index:55; display:none; align-items:center; justify-content:center; background:rgba(4,6,12,0.78); padding:12px; }
-  #phasePanel.on, #seasonPanel.on { display:flex; }
+  #phasePanel, #seasonPanel, #morePanel { position:absolute; inset:0; z-index:55; display:none; align-items:center; justify-content:center; background:rgba(4,6,12,0.78); padding:12px; }
+  #phasePanel.on, #seasonPanel.on, #morePanel.on { display:flex; }
+  #moreBtn { width:100%; margin:6px 0 2px; padding:8px; font-size:12px; font-weight:bold; color:#0d1030; background:linear-gradient(90deg,#ff9db8,#c6b6ff); border:none; border-radius:8px; cursor:pointer; font-family:inherit; }
+  #moreBtn:hover { filter:brightness(1.08); }
+  #morePanel .phase-card { position:relative; width:640px; max-width:min(96vw,640px); max-height:96vh; overflow-y:auto; box-sizing:border-box; padding:16px 20px; }
+  #moreCanvas { width:100%; height:min(270px,34vh); display:block; border-radius:12px; background:#03050c; margin-bottom:8px; }
+  #moreX { position:absolute; top:8px; right:8px; width:36px; height:36px; margin:0; padding:0; font-size:16px; color:#cfd7ea; background:transparent; }
+  .more-row { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px; margin-bottom:7px; }
+  .more-row::-webkit-scrollbar { display:none; }
+  .more-row .chip { flex:none; }
+  #moreName { margin:4px 0 5px; font-size:19px; font-weight:bold; color:#eef2fb; }
+  #moreDesc { font-size:14.5px; line-height:1.55; color:#cdd6ea; text-align:left; }
+  #moreFun { margin:9px 0 10px; padding:9px 11px; font-size:14px; line-height:1.5; text-align:left; color:#fdeccb; background:rgba(246,194,74,0.12); border-left:3px solid #f6c24a; border-radius:6px; }
+  #moreNav { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  #moreNav button { padding:10px 14px; font-size:13px; font-weight:bold; border:none; border-radius:8px; cursor:pointer; font-family:inherit; color:#dfe6f5; background:rgba(255,255,255,0.1); }
+  #moreNav #moreRead { color:#0a1e14; background:linear-gradient(90deg,#5fe0a0,#8ff0c4); }
+  #moreNote { margin-top:7px; font-size:11px; color:#7c87a3; }
+  @media (max-width: 700px) { #morePanel .phase-card { padding:12px 14px; } #moreGroups { gap:4px; } #moreGroups .chip { padding:6px 8px; font-size:11px; } }
   .phase-card { max-width:min(94vw,560px); width:560px; }
   #phaseCanvas, #seasonCanvas { width:100%; height:300px; display:block; border-radius:12px; background:#03050c; margin-bottom:10px; }
   #phaseReadout, #seasonReadout { display:flex; align-items:center; justify-content:center; gap:10px; font-size:18px; color:#eef2fb; font-weight:bold; }
@@ -190,6 +206,7 @@
     <button id="phaseBtn" type="button">🌗 Pha &amp; Nhật/Nguyệt thực</button>
     <button id="constBtn" type="button" aria-pressed="false">🌌 Bầu trời đêm</button>
     <button id="seasonBtn" type="button">🌍 Ngày/đêm & mùa</button>
+    <button id="moreBtn" type="button">🔭 Khám phá thêm</button>
     <div class="lbl-sec" id="uiSimDate" style="margin-top:8px;">NGÀY MÔ PHỎNG</div>
     <div id="simDate" style="font-size:13px;color:#dfe6f5;">—</div>
     <div id="simNote" style="font-size:10.5px;color:#7c87a3;line-height:1.4;margin:2px 0 10px;"></div>
@@ -289,6 +306,21 @@
     </div>
   </div>
 
+  <div id="morePanel" role="dialog">
+    <div class="quiz-card phase-card">
+      <button id="moreX" type="button">✕</button>
+      <div id="moreTitle" class="quiz-card-title"></div>
+      <div class="more-row" id="moreGroups" style="justify-content:safe center;"></div>
+      <div class="more-row" id="moreTopics"></div>
+      <canvas id="moreCanvas" width="600" height="270"></canvas>
+      <div id="moreName"></div>
+      <div id="moreDesc"></div>
+      <div id="moreFun"></div>
+      <div id="moreNav"><button id="morePrev" type="button">◀</button><button id="moreRead" type="button"></button><button id="moreNext" type="button">▶</button></div>
+      <div id="moreNote"></div>
+    </div>
+  </div>
+
   <div id="seasonPanel">
     <div class="quiz-card phase-card">
       <div id="seasonTitle" class="quiz-card-title">Ngày/đêm &amp; các mùa</div>
@@ -344,6 +376,7 @@
 
 <!-- Data + i18n (language-independent geometry, language-keyed text) -->
 <script src="assets/sky-data.js"></script>
+<script src="assets/explore.js"></script>
 <script>
 // ---- Language-independent body data ----
 const DATA = [
@@ -429,6 +462,7 @@ const I18N = {
       shareCopied:'Đã chép liên kết! 🔗', shareFailed:'Chưa chép được. Em chép địa chỉ ở trên cùng trình duyệt nhé!', soundForNarration:'Đã bật tiếng để đọc cho em nghe 🔊',
       distanceStart:'🛰️ Khoảng cách thật',
       distanceCap:'1 AU là quãng đường từ Mặt Trời đến Trái Đất · Sao Hải Vương xa gấp 30 lần như thế, còn Eris xa gấp 68 lần! · 🪐 Các hành tinh được vẽ to lên cho dễ nhìn. · 👆 Phóng to rồi kéo sang hai bên để xem kỹ.',
+      more:{ start:'🔭 Khám phá thêm', title:'Khám phá thêm về vũ trụ', close:'Đóng', prev:'Chủ đề trước', next:'Chủ đề sau', read:'🔊 Đọc cho em nghe', note:'Hình vẽ minh họa, không phải ảnh chụp.' },
       constStart:'🌌 Bầu trời đêm',
       sky:{ region:'Chọn nơi, ngày và giờ ngắm sao', city:'Nơi ngắm sao', date:'Ngày', hour:'Giờ', tonight:'Tối nay', close:'Đóng',
         seasons:[['🌸 Xuân','03-15'],['☀️ Hạ','06-15'],['🍂 Thu','09-15'],['❄️ Đông','12-15']],
@@ -512,6 +546,7 @@ const I18N = {
       shareCopied:'Link copied! 🔗', shareFailed:'Could not copy. Please copy the address at the top of the browser!', soundForNarration:'Sound is on so you can listen 🔊',
       distanceStart:'🛰️ Real distances',
       distanceCap:'1 AU is how far Earth is from the Sun · Neptune is 30 times that far, and Eris is 68 times! · 🪐 The planets are drawn bigger so you can see them. · 👆 Zoom in, then drag sideways.',
+      more:{ start:'🔭 Explore more', title:'Explore more of space', close:'Close', prev:'Previous topic', next:'Next topic', read:'🔊 Read it to me', note:'These are drawings, not photos.' },
       constStart:'🌌 Night sky',
       sky:{ region:'Choose place, date and time', city:'Place', date:'Date', hour:'Time', tonight:'Tonight', close:'Close',
         seasons:[['🌸 Spring','03-15'],['☀️ Summer','06-15'],['🍂 Autumn','09-15'],['❄️ Winter','12-15']],
@@ -1326,6 +1361,7 @@ function boot(){
     document.getElementById('phaseClose').textContent = u.phaseClose;
     if (typeof updatePhaseReadout === 'function') updatePhaseReadout();
     document.getElementById('seasonBtn').textContent = u.seasonStart;
+    moreLang();
     document.getElementById('seasonTitle').textContent = u.seasonTitle;
     document.getElementById('seasonCaption').textContent = u.seasonCaption;
     document.getElementById('seasonClose').textContent = u.seasonClose;
@@ -1364,6 +1400,7 @@ function boot(){
     else if (typeof phaseMode !== 'undefined' && phaseMode) params.set('view', 'phase');
     else if (typeof constMode !== 'undefined' && constMode) params.set('view', 'constellations');
     else if (typeof seasonMode !== 'undefined' && seasonMode) params.set('view', 'seasons');
+    else if (typeof moreMode !== 'undefined' && moreMode){ params.set('view', 'more'); params.set('topic', moreId); }
     history.replaceState(null, '', location.pathname + '?' + params.toString());
   }
   document.getElementById('shareBtn').addEventListener('click', () => {
@@ -1488,8 +1525,8 @@ function boot(){
     } catch(e){ narrationEnd(); }
   }
   // đọc 1 thiên thể: phát file mp3 đã sinh; nếu lỗi (thiếu file) thì dùng Web Speech
-  function playNarration(id, text){
-    if (!soundOn || !narrate) return false;
+  function playNarration(id, text, force){           // force: bé bấm nút "Đọc cho em nghe"
+    if (!force && (!soundOn || !narrate)) return false;
     stopNarration();
     narrAudio.onended = narrationEnd;
     narrAudio.src = 'assets/narration/' + lang + '/' + id + '.mp3';
@@ -2167,7 +2204,7 @@ function boot(){
     if (on === seasonMode) return;
     seasonMode = on;
     if (on){
-      stopTour(); closeQuiz(); setCompare(false); setDistance(false); closePhase(); closeWeight(); closeConst();
+      stopTour(); closeQuiz(); setCompare(false); setDistance(false); closePhase(); closeWeight(); closeConst(); setMore(false);
       initSeasonScene(); sizeSeasonRenderer();
       if (reduceMotion) seasonPlaying = false;
       syncSeasonPlayBtn(); updateSeasonReadout();
@@ -2181,7 +2218,69 @@ function boot(){
     }
     if (typeof updateURL === 'function') updateURL();
   }
-  function closeSeason(){ setSeason(false); }
+  function closeSeason(){ setSeason(false); setMore(false); }   // các chế độ khác gọi hàm này để đóng cả hai cảnh nhỏ
+
+  // ---- Khám phá thêm: nội dung + hình nằm trong assets/explore.js ----
+  let moreMode = false, moreId = MORE[0].id, moreRAF = null, moreT0 = null, mR = null, mScene, mCam;
+  const moreBuilt = {}, morePanel = document.getElementById('morePanel'), moreCanvas = document.getElementById('moreCanvas');
+  const moreText = () => { const x = MORE.find(m => m.id === moreId)[lang]; return x.name + '. ' + x.desc + ' ' + x.fun; };
+  function moreInit(){
+    if (mR) return;
+    mR = new THREE.WebGLRenderer({canvas:moreCanvas, antialias:true}); mR.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    mScene = new THREE.Scene(); mCam = new THREE.PerspectiveCamera(36, 2, 0.1, 100);
+    mScene.add(new THREE.AmbientLight(0x46506c, 0.8)); const l = new THREE.DirectionalLight(0xffffff, 1.35); l.position.set(-3, 2, 4); mScene.add(l);
+  }
+  function moreDraw(sec){                         // vẽ một khung hình của chủ đề đang chọn
+    const w = moreCanvas.clientWidth || 600, h = moreCanvas.clientHeight || 270, b = moreBuilt[moreId];
+    mR.setSize(w, h, false); mCam.aspect = w/h; mCam.position.z = 9.2 * Math.max(1, 1.75/(w/h)); mCam.updateProjectionMatrix();   // màn hẹp thì lùi xa cho đủ hình
+    b.tick(sec); mR.render(mScene, mCam);
+  }
+  function moreFrame(t){
+    if (!moreMode) return;
+    if (moreT0 === null) moreT0 = t;
+    moreDraw(reduceMotion ? (moreBuilt[moreId].tick.sample || 1) : (t - moreT0)/1000);
+    moreRAF = requestAnimationFrame(moreFrame);
+  }
+  function moreRefresh(){
+    const m = MORE.find(x => x.id === moreId), x = m[lang], set = (id, t) => { document.getElementById(id).textContent = t; };
+    set('moreName', m.icon + ' ' + x.name); set('moreDesc', x.desc); set('moreFun', '💡 ' + x.fun);
+    const chip = (text, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (on ? ' active' : ''); b.textContent = text; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.addEventListener('click', fn); return b; };
+    document.getElementById('moreGroups').replaceChildren(...MORE_GROUPS.map(g => chip(g[lang], g.id === m.group, () => morePick(MORE.find(y => y.group === g.id).id))));
+    const row = document.getElementById('moreTopics');
+    row.replaceChildren(...MORE.filter(y => y.group === m.group).map(y => { const b = chip(y.icon + ' ' + y[lang].name, y.id === moreId, () => morePick(y.id)); b.dataset.id = y.id; return b; }));
+    const a = row.querySelector('.active'); row.scrollLeft = a.offsetLeft - row.offsetLeft - row.clientWidth/2 + a.offsetWidth/2;
+  }
+  function morePick(id){
+    if (moreBuilt[moreId]) mScene.remove(moreBuilt[moreId].group);
+    moreId = id; moreT0 = null; stopNarration();
+    if (!moreBuilt[id]) moreBuilt[id] = buildExplore(id, skyDot, loadTex);
+    mScene.add(moreBuilt[id].group);
+    moreRefresh(); announce(moreText()); updateURL();
+    playNarration('more-' + id, moreText());       // chỉ đọc khi bé đã bật "Đọc lời kể"
+  }
+  function moreStep(d){ const i = MORE.findIndex(m => m.id === moreId); morePick(MORE[(i + d + MORE.length) % MORE.length].id); }
+  function setMore(on){
+    if (on === moreMode) return;
+    moreMode = on; morePanel.classList.toggle('on', on);
+    if (on){
+      stopTour(); closeQuiz(); setCompare(false); setDistance(false); closePhase(); closeWeight(); closeConst(); setSeason(false);
+      if (isMobile) panel.classList.remove('open');
+      moreInit(); morePick(moreId); moreRAF = requestAnimationFrame(moreFrame);
+    } else { cancelAnimationFrame(moreRAF); stopNarration(); }
+    updateURL();
+  }
+  function moreLang(){
+    const u = T().ui.more, lab = (id, t) => document.getElementById(id).setAttribute('aria-label', t);
+    document.getElementById('moreBtn').textContent = u.start; document.getElementById('moreTitle').textContent = u.title;
+    document.getElementById('moreRead').textContent = u.read; document.getElementById('moreNote').textContent = u.note;
+    lab('morePanel', u.title); lab('moreX', u.close); lab('morePrev', u.prev); lab('moreNext', u.next); lab('moreCanvas', u.note);
+    if (moreMode){ stopNarration(); moreRefresh(); }
+  }
+  document.getElementById('moreBtn').addEventListener('click', () => setMore(true));
+  document.getElementById('moreX').addEventListener('click', () => setMore(false));
+  document.getElementById('morePrev').addEventListener('click', () => moreStep(-1));
+  document.getElementById('moreNext').addEventListener('click', () => moreStep(1));
+  document.getElementById('moreRead').addEventListener('click', () => { if (!soundOn){ setSound(true); toast(T().ui.soundForNarration); } playNarration('more-' + moreId, moreText(), true); });
   document.getElementById('seasonBtn').addEventListener('click', () => setSeason(true));
   document.getElementById('seasonClose').addEventListener('click', () => setSeason(false));
   seasonSlider.addEventListener('input', () => { seasonAngle = Number(seasonSlider.value); seasonPlaying = false; syncSeasonPlayBtn(); updateSeasonReadout(); });
@@ -2194,7 +2293,8 @@ function boot(){
     if ((tag === 'input' || tag === 'textarea') && e.key !== 'Escape') return; // để slider/ô nhập hoạt động
     const k = e.key;
     if (k === 'Escape'){
-      if (seasonMode) closeSeason();
+      if (moreMode) setMore(false);
+      else if (seasonMode) closeSeason();
       else if (phaseMode) closePhase();
       else if (weightPanel.classList.contains('on')) closeWeight();
       else if (document.getElementById('quizSetup').classList.contains('on') ||
@@ -2205,6 +2305,7 @@ function boot(){
       else if (constMode) setConst(false);
       return;
     }
+    if (moreMode){ if (k === 'ArrowLeft') moreStep(-1); else if (k === 'ArrowRight') moreStep(1); return; }
     let handled = true;
     const step = 60 / pxPerUnit(camDist);
     if (constMode && k.startsWith('Arrow')){
@@ -2226,6 +2327,9 @@ function boot(){
   });
 
   window.__sky = {get state(){ return {city:skyCity, date:skyDate, hour:skyHour, sel:skySel, az:skyAz, alt:skyAlt, moving:!!skyGoal}; }, set(o){ if (o.city) skyCity = o.city; if (o.date) skyDate = o.date; if (o.hour) skyHour = o.hour; skyPick(o.sel || skySel); }};
+  window.__more = {pick:morePick, lit(sec){                 // tỉ lệ điểm ảnh sáng của khung hình (cho test)
+    moreDraw(sec); const g = mR.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, p = new Uint8Array(w*h*4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, p);
+    let n = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i+1] + p[i+2] > 60) n++; return n/(w*h); }};
   window.__solar = {bodies, byId, camera, compareItems, distanceItems, inMode, seasonEarthHasMap: () => !!(sEarth && sEarth.material.map)};   // chỉ để tests/runtime.py kiểm tra mô hình
   applyLang();
   selectBody(byId[urlParams.get('body')] || byId.sun);
@@ -2235,6 +2339,7 @@ function boot(){
   else if (urlParams.get('view') === 'phase') setPhase(true);
   else if (urlParams.get('view') === 'constellations') setConst(true);
   else if (urlParams.get('view') === 'seasons') setSeason(true);
+  else if (urlParams.get('view') === 'more'){ if (MORE.some(m => m.id === urlParams.get('topic'))) moreId = urlParams.get('topic'); setMore(true); }
 
   // ---- render loop ----
   const tmp = new THREE.Vector3();
