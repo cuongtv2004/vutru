@@ -35,6 +35,8 @@ with sync_playwright() as p:
         }
         const x = I18N[lang].ui.tourIntro;              // chặng "Hành tinh là gì?" của phần khám phá
         out[lang].planets = x.name + ' ' + x.desc + ' ' + x.fun;
+        for (const m of MORE)                            // Khám phá thêm (assets/explore.js)
+          out[lang]['more-' + m.id] = m[lang].name + '. ' + m[lang].desc + ' ' + m[lang].fun;
       }
       return out;
     }""")
