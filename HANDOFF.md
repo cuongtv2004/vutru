@@ -21,6 +21,7 @@ Tài liệu bàn giao để **session mới** tiếp tục phát triển. Đọc
 ```
 index.html                 # TOÀN BỘ app trong 1 file (data + i18n + CSS + Three.js). ~1300 dòng.
 download-assets.sh         # tải Three.js + texture về assets/ (chạy 1 lần, cần mạng)
+tools/gen-sky.py           # sinh assets/sky-data.js (sao thật + đường nối chòm sao) cho Bầu trời đêm
 tools/gen-narration.py     # sinh lại file audio đọc lời kể (gTTS) khi đổi tên/fun fact
 tests/runtime.py           # smoke test runtime (Playwright headless) — 39 checks
 .github/workflows/runtime-test.yml   # CI chạy test trên mỗi PR
