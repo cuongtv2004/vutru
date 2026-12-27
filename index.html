@@ -24,6 +24,7 @@
   .lbl-sec { font-size:11px; color:#7c87a3; margin-top:10px; }
   .chk { display:flex; gap:6px; font-size:12px; color:#c8d1e6; margin:4px 0; align-items:center; cursor:pointer; }
   .chk input { margin:0; }
+  .in-mode #timeBox, .in-mode .main-only { display:none; }   /* chỉ có nghĩa ở cảnh Hệ Mặt Trời chính */
   /* Body list rows are real buttons for keyboard accessibility */
   .body-row { display:flex; align-items:center; gap:6px; width:100%; text-align:left; padding:6px; margin:1px 0; border:none; border-radius:6px; cursor:pointer; font-size:12px; color:#c8d1e6; background:transparent; font-family:inherit; }
   .body-row:hover { background:rgba(95,125,220,0.18); }
@@ -207,6 +208,7 @@
     <button id="constBtn" type="button" aria-pressed="false">🌌 Bầu trời đêm</button>
     <button id="seasonBtn" type="button">🌍 Ngày/đêm & mùa</button>
     <button id="moreBtn" type="button">🔭 Khám phá thêm</button>
+    <div id="timeBox">
     <div class="lbl-sec" id="uiSimDate" style="margin-top:8px;">NGÀY MÔ PHỎNG</div>
     <div id="simDate" style="font-size:13px;color:#dfe6f5;">—</div>
     <div id="simNote" style="font-size:10.5px;color:#7c87a3;line-height:1.4;margin:2px 0 10px;"></div>
@@ -216,10 +218,11 @@
       <span id="spdOut" style="font-size:12px;color:#dfe6f5;">10 ngày/giây</span>
     </div>
     <input type="range" id="spd" min="0" max="200" step="1" value="10" style="width:100%;" aria-label="Tốc độ thời gian" />
+    </div>
     <div class="lbl-sec" id="uiDisplay">HIỂN THỊ</div>
-    <label class="chk"><input type="checkbox" id="cbOrbit" checked /><span id="uiOrbit">Đường quỹ đạo</span></label>
+    <label class="chk main-only"><input type="checkbox" id="cbOrbit" checked /><span id="uiOrbit">Đường quỹ đạo</span></label>
     <label class="chk"><input type="checkbox" id="cbLabel" checked /><span id="uiLabels">Nhãn tên</span></label>
-    <label class="chk"><input type="checkbox" id="cbBelt" checked /><span id="uiBelt">Vành tiểu hành tinh</span></label>
+    <label class="chk main-only"><input type="checkbox" id="cbBelt" checked /><span id="uiBelt">Vành tiểu hành tinh</span></label>
     <label class="chk"><input type="checkbox" id="cbNarrate" /><span id="uiNarrate">Đọc lời kể</span></label>
     <div class="lbl-sec" id="uiBodies">THIÊN THỂ</div>
     <input type="search" id="bodySearch" autocomplete="off" aria-label="Tìm thiên thể" placeholder="🔍 Tìm thiên thể…" />
@@ -1207,6 +1210,8 @@ function boot(){
   let rowX = 0, rowMax = 600, rowSpan = [0, 0];
   const rowMode = () => compareMode || distanceMode;
   const inMode = () => rowMode() || constMode;
+  // đang nhìn cảnh chính, không có chế độ hay cửa sổ nào che lên
+  const onMain = () => !inMode() && !phaseMode && !seasonMode && !moreMode && !['weightPanel','quizSetup','quizResult'].some(id => document.getElementById(id).classList.contains('on'));
   const FOV_K = 2 * Math.tan(25 * Math.PI / 180);
   const panelW = () => isMobile ? 0 : 172;
   const pxPerUnit = d => wrap.clientHeight / (FOV_K * d);
@@ -2347,7 +2352,9 @@ function boot(){
   function tick(t){
     if (lastT === null) lastT = t;
     const dt = Math.min((t-lastT)/1000, 0.1); lastT = t;
-    if (playing){
+    const live = onMain();                       // thời gian mô phỏng chỉ trôi khi đang xem cảnh Hệ Mặt Trời
+    wrap.classList.toggle('in-mode', inMode());
+    if (playing && live){
       days += speed*dt;
       for (const b of bodies) if (b.period){
         let w = 2*Math.PI/b.period*speed;            // rad/giây
@@ -2360,7 +2367,7 @@ function boot(){
       document.getElementById('simDate').textContent = d.toLocaleDateString(T().locale, {month:'short', day:'numeric', year:'numeric'});
     }
     if (!reduceMotion){
-      if (playing) for (const b of bodies) if (!b.parent) b.mesh.rotation.y += (b.spin || 0.3)*dt;
+      if (playing && live) for (const b of bodies) if (!b.parent) b.mesh.rotation.y += (b.spin || 0.3)*dt;
       if (compareMode) for (const c of compareItems) c.mesh.rotation.y += 0.7*(byId[c.id].spin || 0.3)*dt;
       if (distanceMode) for (const c of distanceItems) c.mesh.rotation.y += 0.2*dt;
     }

@@ -7,6 +7,11 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Sửa lỗi — Thời gian mô phỏng
+- Thời gian chỉ trôi khi đang xem **cảnh Hệ Mặt Trời chính**; mở chế độ hay cửa sổ khác thì dừng, quay lại thì chạy tiếp từ chỗ cũ.
+- Ở So sánh, Khoảng cách, Bầu trời đêm: ẩn khối thời gian và các mục hiển thị không liên quan.
+- Kiểm thử: +1 check.
+
 ## Khám phá thêm
 - Nút **🔭 Khám phá thêm** với 14 chủ đề, chia 3 nhóm: **Gần nhà mình** (hành tinh lùn, tiểu hành tinh, sao chổi, sao băng), **Cuộc đời ngôi sao** (tinh vân, sao lùn nâu, sao lùn đỏ, sao khổng lồ đỏ, sao lùn trắng, siêu tân tinh, sao neutron, lỗ đen), **Xa thật xa** (Dải Ngân Hà, các thiên hà khác).
 - Mỗi chủ đề có hình 3D động, vài câu ngắn, một điều thú vị và nút **"Đọc cho em nghe"**; song ngữ; chia sẻ bằng `?view=more&topic=`.
