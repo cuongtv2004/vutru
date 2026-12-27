@@ -326,6 +326,15 @@ def run_part(part):
                 if (a.distanceTo(pos()) === 0) bad.push('main stopped'); if (!shown()) bad.push('main hidden'); return bad; }""")
             check("simulated time runs only in the main scene", not leak, str(leak))
 
+            # Về hôm nay: đúng ngày, đúng vị trí, dừng lại; bấm chạy thì trôi tiếp
+            td = page.evaluate("""async () => {
+                const wait = ms => new Promise(r => setTimeout(r, ms)), ang = () => __solar.byId.earth.angle, near = (a, b) => Math.abs(Math.atan2(Math.sin(a-b), Math.cos(a-b))) < 0.01;
+                const today = new Date().toLocaleDateString(I18N[document.documentElement.lang].locale, {month:'short', day:'numeric', year:'numeric'});
+                const before = simDate.textContent; todayBtn.click(); await wait(500);
+                const r = {moved: before !== today, date: simDate.textContent === today, place: near(ang(), startAngle('earth', 365.25)), stopped: playBtn.textContent === '▶'};
+                const a = ang(), t0 = performance.now(); playBtn.click(); while (ang() === a && performance.now() - t0 < 8000) await wait(100); r.runs = ang() > a; return r; }""")
+            check("back-to-today resets the date and planets, then waits", all(td.values()), str(td))
+
             # Body search filter (accent-insensitive, matches vi OR en names)
             total = page.eval_on_selector_all("#bodyList .body-row", "els=>els.length")
             page.fill("#bodySearch", "sao hoa"); page.wait_for_timeout(200)

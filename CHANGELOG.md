@@ -10,7 +10,8 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 ## Sửa lỗi — Thời gian mô phỏng
 - Thời gian chỉ trôi khi đang xem **cảnh Hệ Mặt Trời chính**; mở chế độ hay cửa sổ khác thì dừng, quay lại thì chạy tiếp từ chỗ cũ.
 - Ở So sánh, Khoảng cách, Bầu trời đêm: ẩn khối thời gian và các mục hiển thị không liên quan.
-- Kiểm thử: +1 check.
+- Nút **📅 Về hôm nay**: đưa ngày và các hành tinh về đúng hôm nay rồi dừng lại; bấm ▶ để chạy tiếp.
+- Kiểm thử: +2 checks.
 
 ## Khám phá thêm
 - Nút **🔭 Khám phá thêm** với 14 chủ đề, chia 3 nhóm: **Gần nhà mình** (hành tinh lùn, tiểu hành tinh, sao chổi, sao băng), **Cuộc đời ngôi sao** (tinh vân, sao lùn nâu, sao lùn đỏ, sao khổng lồ đỏ, sao lùn trắng, siêu tân tinh, sao neutron, lỗ đen), **Xa thật xa** (Dải Ngân Hà, các thiên hà khác).

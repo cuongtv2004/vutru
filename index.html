@@ -24,6 +24,8 @@
   .lbl-sec { font-size:11px; color:#7c87a3; margin-top:10px; }
   .chk { display:flex; gap:6px; font-size:12px; color:#c8d1e6; margin:4px 0; align-items:center; cursor:pointer; }
   .chk input { margin:0; }
+  #todayBtn { padding:6px 10px; margin-bottom:8px; font-size:12px; color:#dfe6f5; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.3); border-radius:8px; cursor:pointer; font-family:inherit; }
+  #todayBtn:hover { background:rgba(255,255,255,0.18); }
   .in-mode #timeBox, .in-mode .main-only { display:none; }   /* chỉ có nghĩa ở cảnh Hệ Mặt Trời chính */
   /* Body list rows are real buttons for keyboard accessibility */
   .body-row { display:flex; align-items:center; gap:6px; width:100%; text-align:left; padding:6px; margin:1px 0; border:none; border-radius:6px; cursor:pointer; font-size:12px; color:#c8d1e6; background:transparent; font-family:inherit; }
@@ -211,7 +213,8 @@
     <div id="timeBox">
     <div class="lbl-sec" id="uiSimDate" style="margin-top:8px;">NGÀY MÔ PHỎNG</div>
     <div id="simDate" style="font-size:13px;color:#dfe6f5;">—</div>
-    <div id="simNote" style="font-size:10.5px;color:#7c87a3;line-height:1.4;margin:2px 0 10px;"></div>
+    <div id="simNote" style="font-size:10.5px;color:#7c87a3;line-height:1.4;margin:2px 0 6px;"></div>
+    <button id="todayBtn" type="button"></button>
     <div class="lbl-sec" id="uiTime">ĐIỀU KHIỂN THỜI GIAN</div>
     <div style="display:flex;align-items:center;gap:6px;margin:4px 0;">
       <button id="playBtn" aria-label="Tạm dừng" style="width:34px;height:26px;padding:0;font-size:11px;line-height:1;color:#dfe6f5;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.3);border-radius:6px;cursor:pointer;">❚❚</button>
@@ -433,7 +436,7 @@ const I18N = {
     ui:{ aria:{ pause:'Tạm dừng', play:'Chạy', ids:{ space:'Mô hình 3D Hệ Mặt Trời. Phím mũi tên để xoay, + và - để phóng to, thu nhỏ', menuBtn:'Mở danh sách thiên thể', shareBtn:'Chép liên kết chia sẻ', langBtn:'Đổi sang tiếng Anh',
         spd:'Tốc độ thời gian', ipClose:'Đóng', quizExit:'Thoát đố vui', phaseSlider:'Vị trí Mặt Trăng', seasonSlider:'Thời điểm trong năm',
         tourPrev:'Trước', tourPlay:'Tạm dừng hoặc chạy tiếp', tourNext:'Tiếp', tourExit:'Thoát khám phá' } },
-      title:'HỆ MẶT TRỜI', simDate:'NGÀY MÔ PHỎNG', simNote:'8 hành tinh ở gần đúng chỗ thật vào ngày này.', time:'ĐIỀU KHIỂN THỜI GIAN', display:'HIỂN THỊ',
+      title:'HỆ MẶT TRỜI', simDate:'NGÀY MÔ PHỎNG', today:'📅 Về hôm nay', todayDone:'Đây là vị trí các hành tinh hôm nay. Bấm ▶ để thời gian chạy tiếp nhé!', simNote:'8 hành tinh ở gần đúng chỗ thật vào ngày này.', time:'ĐIỀU KHIỂN THỜI GIAN', display:'HIỂN THỊ',
       bodies:'THIÊN THỂ', searchPlaceholder:'🔍 Tìm thiên thể…', searchNoMatch:'Không tìm thấy thiên thể nào.', orbit:'Đường quỹ đạo', labels:'Nhãn tên', belt:'Vành tiểu hành tinh',
       hintDesktop:'Kéo = xoay · Lăn chuột = phóng to · Bấm = bay tới',
       hintMobile:'1 ngón = xoay · Chụm = phóng to · Chạm = bay tới',
@@ -517,7 +520,7 @@ const I18N = {
     ui:{ aria:{ pause:'Pause', play:'Play', ids:{ space:'3D model of the solar system. Arrow keys to turn, + and - to zoom', menuBtn:'Open the list of bodies', shareBtn:'Copy share link', langBtn:'Switch to Vietnamese',
         spd:'Time speed', ipClose:'Close', quizExit:'Leave the quiz', phaseSlider:'Position of the Moon', seasonSlider:'Time of year',
         tourPrev:'Previous', tourPlay:'Pause or continue', tourNext:'Next', tourExit:'Leave the tour' } },
-      title:'SOLAR SYSTEM', simDate:'SIMULATION DATE', simNote:'The 8 planets are close to their real places on this date.', time:'TIME CONTROL', display:'DISPLAY',
+      title:'SOLAR SYSTEM', simDate:'SIMULATION DATE', today:'📅 Back to today', todayDone:'This is where the planets are today. Press ▶ to start time again!', simNote:'The 8 planets are close to their real places on this date.', time:'TIME CONTROL', display:'DISPLAY',
       bodies:'BODIES', searchPlaceholder:'🔍 Search bodies…', searchNoMatch:'No bodies found.', orbit:'Orbit lines', labels:'Labels', belt:'Asteroid belt',
       hintDesktop:'Drag = orbit · Scroll = zoom · Click = fly to',
       hintMobile:'1 finger = orbit · Pinch = zoom · Tap = fly to',
@@ -1321,6 +1324,7 @@ function boot(){
     musicBtn.setAttribute('aria-label', soundOn ? u.soundOffLabel : u.soundOnLabel);
     document.getElementById('uiSimDate').textContent = u.simDate;
     document.getElementById('simNote').textContent = u.simNote;
+    document.getElementById('todayBtn').textContent = u.today; showSimDate();
     document.getElementById('uiTime').textContent = u.time;
     document.getElementById('uiDisplay').textContent = u.display;
     document.getElementById('uiBodies').textContent = u.bodies;
@@ -1482,14 +1486,24 @@ function boot(){
     speed = Number(e.target.value);
     document.getElementById('spdOut').textContent = T().ui.speed(speed);
   });
-  document.getElementById('playBtn').addEventListener('click', () => {
-    playing = !playing;
+  function showSimDate(){
+    document.getElementById('simDate').textContent = new Date(startDate.getTime() + days*86400000).toLocaleDateString(T().locale, {month:'short', day:'numeric', year:'numeric'});
+  }
+  // Về hôm nay: đặt lại ngày + vị trí các hành tinh, rồi dừng để bé xem (nếu chạy tiếp thì ngày lại trôi đi ngay)
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    days = (Date.now() - startDate.getTime())/86400000;
+    for (const b of bodies) if (b.id in MEAN_LON || b.id in LON_2026){ b.angle = startAngle(b.id, b.period); placeBody(b); }
+    setPlaying(false); showSimDate(); toast(T().ui.todayDone);
+  });
+  document.getElementById('playBtn').addEventListener('click', () => setPlaying(!playing));
+  function setPlaying(on){
+    playing = on;
     const btn = document.getElementById('playBtn');
     btn.textContent = playing ? '❚❚' : '▶';
     btn.style.fontSize = playing ? '11px' : '13px';
     btn.setAttribute('aria-pressed', playing ? 'false' : 'true');
     btn.setAttribute('aria-label', playing ? T().ui.aria.pause : T().ui.aria.play);
-  });
+  }
   document.getElementById('cbOrbit').addEventListener('change', applyVisibility);
   document.getElementById('cbLabel').addEventListener('change', e => { showLabels = e.target.checked; });
   document.getElementById('cbBelt').addEventListener('change', applyVisibility);
@@ -2363,8 +2377,7 @@ function boot(){
         placeBody(b);
       }
       beltGroup.rotation.y += (2*Math.PI/1800)*speed*dt;
-      const d = new Date(startDate.getTime() + days*86400000);
-      document.getElementById('simDate').textContent = d.toLocaleDateString(T().locale, {month:'short', day:'numeric', year:'numeric'});
+      showSimDate();
     }
     if (!reduceMotion){
       if (playing && live) for (const b of bodies) if (!b.parent) b.mesh.rotation.y += (b.spin || 0.3)*dt;
