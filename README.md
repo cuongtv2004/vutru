@@ -26,7 +26,7 @@ Mô phỏng hệ mặt trời 3D tương tác, chạy thẳng trên trình duy�
 - ⚖️ **Cân nặng của em** — nhập cân nặng, xem mình nặng bao nhiêu trên mỗi thiên thể (theo trọng lực bề mặt thật).
 - 🌗 **Pha Mặt Trăng & nhật/nguyệt thực** — mô phỏng Mặt Trời–Trái Đất–Mặt Trăng, 8 pha + nhật/nguyệt thực khi thẳng hàng.
 - 🌍 **Ngày/đêm & mùa** — Trái Đất nghiêng trục 23,5° quay quanh Mặt Trời, minh hoạ các mùa và ranh giới ngày/đêm.
-- ✨ **Chòm sao** — vẽ 6 chòm sao quen thuộc (Lạp Hộ, Bắc Đẩu, Tiên Hậu, Bọ Cạp, Sư Tử, Thiên Nga) với đường nối và tên song ngữ.
+- 🌌 **Bầu trời đêm** — đứng ở Hà Nội, Đà Nẵng hoặc TP.HCM nhìn lên trời theo ngày và giờ: 12 chòm hoàng đạo cùng Lạp Hộ, Bắc Đẩu, Tiên Hậu, Thiên Nga, kèm lời chỉ dẫn quay mặt về hướng nào.
 
 **Tiện ích**
 - 🌐 Song ngữ Việt/Anh (mặc định tiếng Việt), nhớ lựa chọn.
@@ -90,4 +90,5 @@ Mọi tính năng ở mục [✨ Tính năng](#-tính-năng) đều đã có tro
 - Ý tưởng & texture gốc: [KyleGough/solar-system](https://github.com/KyleGough/solar-system), [locphamnguyen/solar-system-3d](https://github.com/locphamnguyen/solar-system-3d).
 - Ảnh: Phobos — PDS/Phil Stooke (phạm vi công cộng); Enceladus — Cassini, PIA14937 (phạm vi công cộng); Deimos — NASA/JPL-Caltech/University of Arizona, PIA11826; Miranda — NASA/JPL-Caltech, PIA18185.
 - Nhạc nền: tự tổng hợp bằng code (`tools/gen-music.py`), không dùng bản nhạc của ai.
+- Sao và đường nối chòm sao: [d3-celestial](https://github.com/ofrohn/d3-celestial) © 2015 Olaf Frohn, giấy phép BSD-3 (`tools/gen-sky.py`).
 - Vị trí thiên thể: JPL Horizons.

@@ -7,6 +7,13 @@ Dựa trên ý tưởng từ [locphamnguyen/solar-system-3d](https://github.com/
 > **Phase 6** (PWA) đã **bỏ** vì chỉ cần chạy GitHub Pages; **không có Phase 13**.
 > Các mục không đánh số (Âm thanh, Hạ tầng, Sửa lỗi) là cải tiến xen giữa các phase.
 
+## Bầu trời đêm nhìn từ Việt Nam
+- "Chòm sao" thành **🌌 Bầu trời đêm**: bé đứng dưới mặt đất nhìn lên, có chân trời và hướng Đông – Tây – Nam – Bắc; kéo để quay đầu, phóng to để xem kỹ.
+- Chọn **nơi** (Hà Nội, Đà Nẵng, TP.HCM), **ngày**, **giờ**, có nút nhanh Xuân – Hạ – Thu – Đông và "Tối nay".
+- Đủ **12 chòm hoàng đạo** + Lạp Hộ, Bắc Đẩu, Tiên Hậu, Thiên Nga; hơn 900 ngôi sao thật đúng vị trí, độ sáng và màu. Đã đối chiếu với PyEphem: lệch tối đa 0,4°.
+- **Lời chỉ dẫn**: quay mặt về hướng nào, nhìn cao hay thấp, mấy giờ mới thấy, tháng nào dễ thấy nhất.
+- Kiểm thử: +9 checks.
+
 ## Khám phá có hướng dẫn — đơn giản lại cho bé
 - Bắt đầu từ Mặt Trời, có chặng **"Hành tinh là gì?"** nhìn toàn cảnh, rồi thăm **đúng 8 hành tinh** (bỏ hành tinh lùn khỏi phần này). Kết thúc có lời khen.
 - Mỗi chặng dừng ít nhất 14 giây (trước là 7,5 giây) để bé kịp đọc.

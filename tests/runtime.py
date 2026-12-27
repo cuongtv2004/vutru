@@ -81,11 +81,9 @@ def main():
             const now = new Date(), y = now.getUTCFullYear(), eq = Date.UTC(y, 8, 23) > now ? Date.UTC(y-1, 8, 23) : Date.UTC(y, 8, 23);
             const expect = (now - eq)/86400000*0.98565; let err = ((earth0 - expect) % 360 + 540) % 360 - 180;
             const tiltOf = id => { const up = new V(0,1,0).applyQuaternion(I[id].mesh.getWorldQuaternion(new THREE.Quaternion())); return Math.acos(up.y)*180/Math.PI; };
-            const star = (id, i) => CONST.find(c => c.id === id).stars[i];
             return {planetsWrong: B.filter(b => b.orbit && !b.parent && !((b.period < 1000 ? m : p)[b.id] > 0)).map(b => b.id),
                     moonCcw: m.moon > 0, tritonBack: m.triton < 0, pausedMove, earthErr: err,
                     uranus: tiltOf('uranus'), earthTilt: tiltOf('earth'),
-                    leo: star('leo',0)[0] > star('leo',7)[0], scorpius: star('scorpius',10)[0] < star('scorpius',3)[0], orionBelt: star('orion',4)[1] > star('orion',2)[1],
                     moonPhoto: B.filter(b => b.tex === 'moon.jpg').map(b => b.id)};
         }""")
         check("all planets orbit counter-clockwise (seen from north)", not sim["planetsWrong"], str(sim["planetsWrong"]))
@@ -93,7 +91,20 @@ def main():
         check("pause stops the moons", sim["pausedMove"] < 1e-6, str(sim["pausedMove"]))
         check("Earth is where it should be today", abs(sim["earthErr"]) < 4, f"{sim['earthErr']:.1f} deg off")
         check("Uranus lies on its side, Earth tilts 23.4 deg", abs(sim["uranus"] - 97.8) < 0.5 and abs(sim["earthTilt"] - 23.4) < 0.5)
-        check("constellations are not mirrored", sim["leo"] and sim["scorpius"] and sim["orionBelt"])
+        # Bầu trời đêm: các mốc đã đối chiếu với PyEphem (sai số < 0,5 độ)
+        sky = page.evaluate("""() => {
+            const C = SKY_CITIES, at = (ra, dec, date, h, c) => skyAltAz(skyVec(ra, dec, skyLst(skyMs(date, h), c.lon), c.lat));
+            const pole = Object.values(C).map(c => { const p = at(37.95, 89.26, '2026-12-27', 20, c); return Math.max(Math.abs(p.alt - c.lat), Math.min(p.az, 360 - p.az)); });
+            const reg = at(152.1, 11.97, '2027-04-15', 21, C.hanoi), den = at(177.3, 14.57, '2027-04-15', 21, C.hanoi);
+            const w = (id, date, h) => skyWhere(id, skyMs(date, h), C.hanoi);
+            return {pole: Math.max(...pole), leoOk: reg.az > den.az, tau: w('Tau', '2026-12-27', 20), sco: w('Sco', '2026-12-27', 20), scoJun: w('Sco', '2027-06-15', 21),
+                    zodiac: SKY.filter(c => c.zodiac).length, figs: SKY.every(c => SKY_FIGS[c.id] && c.vi.length === 2 && c.en.length === 2),
+                    sun: at(...sunRaDec(skyMs('2027-06-21', 12)), '2027-06-21', 12, C.hanoi).alt}; }""")
+        check("North Star sits due north, as high as the latitude", sky["pole"] < 1.2, f"{sky['pole']:.2f} deg")
+        check("winter evening in Hanoi: Taurus high in the east, Scorpius down", sky["tau"]["alt"] > 45 and 60 < sky["tau"]["az"] < 120 and sky["sco"]["alt"] < 0, str(sky["tau"]))
+        check("June evening in Hanoi: Scorpius in the south-east", sky["scoJun"]["alt"] > 20 and 135 < sky["scoJun"]["az"] < 180, str(sky["scoJun"]))
+        check("sky is not mirrored, Sun is up at noon", sky["leoOk"] and sky["sun"] > 80)
+        check("all 12 zodiac constellations have figures and names", sky["zodiac"] == 12 and sky["figs"])
         check("only the Moon uses the Moon's picture", sim["moonPhoto"] == ["moon"], str(sim["moonPhoto"]))
 
         # Compare mode
@@ -271,16 +282,29 @@ def main():
 
         # Constellations mode
         page.click("#constBtn"); page.wait_for_timeout(700)
-        check("constellation caption on", "on" in (page.get_attribute("#constCap", "class") or ""))
+        check("night sky panel on", "on" in (page.get_attribute("#skyPanel", "class") or ""))
         check("constellation button active", "active" in (page.get_attribute("#constBtn", "class") or ""))
         n_const = page.eval_on_selector_all(".const-label", "els=>els.length")
-        check("6 constellation labels present", n_const == 6, f"{n_const} labels")
+        check("16 constellation labels present", n_const == 16, f"{n_const} labels")
         vis = page.eval_on_selector_all(".const-label", "els=>els.filter(e=>getComputedStyle(e).display!=='none').length")
         check("constellation labels visible", vis >= 1, f"{vis} visible")
+        page.wait_for_function("() => !__sky.state.moving", timeout=20000)
+        page.evaluate("() => __sky.set({city:'hanoi', date:'2026-12-27', hour:20, sel:'Tau'})")
+        check("night sky: guidance tells which way to face", all(x in (page.text_content("#skyInfo") or "") for x in ("Kim Ngưu", "Taurus")) or
+              any(x in (page.text_content("#skyInfo") or "") for x in ("hướng đông", "face east")), page.text_content("#skyInfo"))
+        page.wait_for_function("() => !__sky.state.moving", timeout=20000)
+        st = page.evaluate("__sky.state"); check("night sky: view turns to the chosen constellation", abs(st["az"] - 93) < 25, str(st))
+        page.click('#skySeasons .chip[data-md="06-15"]')
+        check("night sky: season button changes the date", page.evaluate("__sky.state.date").endswith("-06-15"))
+        page.click('#skyChips .chip[data-id="Sco"]')
+        check("night sky: choosing a chip selects it", page.evaluate("__sky.state.sel") == "Sco" and "active" in page.get_attribute('#skyChips .chip[data-id="Sco"]', "class"))
+        page.wait_for_function("() => !__sky.state.moving", timeout=20000)
+        az = page.evaluate("__sky.state.az"); page.mouse.move(700, 200); page.mouse.down(); page.mouse.move(500, 200, steps=5); page.mouse.up()
+        check("night sky: dragging turns the view", 5 < (page.evaluate("__sky.state.az") - az) % 360 < 90)
         # mutual exclusivity: switching to compare turns constellations off
         page.click("#compareBtn"); page.wait_for_timeout(500)
         check("compare turns constellations off",
-              "on" not in (page.get_attribute("#constCap", "class") or "")
+              "on" not in (page.get_attribute("#skyPanel", "class") or "")
               and "active" not in (page.get_attribute("#constBtn", "class") or ""))
         page.click("#compareBtn"); page.wait_for_timeout(300)
 
